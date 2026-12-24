@@ -2,7 +2,7 @@
 
 export const NEGOCIO = {
   nombre: "CustomBrand",
-  dominio: "https://www.example.com", // CAMBIAR por el dominio real antes de publicar
+  dominio: "https://custombrand.com.ar",
   whatsapp: "5491175012803",
   whatsappVisible: "+54 9 11 7501-2803",
   email: "correocustombrand@gmail.com",
