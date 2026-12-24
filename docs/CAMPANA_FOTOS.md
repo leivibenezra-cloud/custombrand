@@ -1,0 +1,30 @@
+# Campaña nueva: plan de fotos
+
+Base: rama `version-la-lista` (la publicada). No publicar sin un sí del usuario.
+Destino: `sitio/public/assets/campana/2026/`. Modelo: gpt-image-2.5-sunburst; adultos; sin texto ni logos en las prendas.
+Las fotos nuevas reemplazan a todas las actuales de `campana/` en las secciones rediseñadas.
+
+## Elenco (repetir la descripción palabra por palabra en cada foto)
+- A: hombre, 28, piel morena clara, pelo negro rizado corto, barba corta.
+- B: mujer, 25, piel oscura, trenzas largas recogidas.
+- C: hombre, 34, piel clara, pelo castaño hasta la mandíbula, sin barba.
+- D: mujer, 30, piel oliva, pelo negro lacio con corte bob, pecas.
+
+## Tomas, en orden de prioridad
+| Archivo | Toma | Sección | Formato |
+|---|---|---|---|
+| portada-grupo.jpg | A, B, C, D juntos, prendas negras y amarillas, azotea de hormigón, cielo libre arriba | Portada | 16:9 |
+| portada-grupo-movil.jpg | La misma escena en vertical | Portada celular | 4:5 |
+| remera-oversize.jpg | A, remera oversize blanca | Categoría remeras | 4:5 |
+| buzo-premium.jpg | B, buzo con capucha amarillo | Categoría buzos | 4:5 |
+| campera.jpg | C, campera bomber negra | Categoría camperas | 4:5 |
+| grupo-prendas.jpg | A a D con prendas distintas, escalera de hormigón | Colecciones | 16:9 |
+| taller-bordado.jpg | Macro de bordado amarillo sobre tela negra | El Taller | 3:2 |
+| taller-estampa.jpg | Macro de estampado sobre algodón | El Taller | 3:2 |
+| calle.jpg | B y D caminando, calle con arquitectura | Para quién | 16:9 |
+| accesorios.jpg | Gorra, mochila, tote, botella y medias, producto | Mucho más que ropa | 3:2 |
+
+## Límite conocido
+El generador de Figma crea cada imagen desde texto, sin foto de referencia: las caras pueden variar entre tomas.
+Para asegurar que sean las mismas personas, sacar retratos como recortes de las tomas grupales cuando haya resolución.
+Revisar cada foto a tamaño completo y descartar las que parezcan ilustración.
