@@ -10,3 +10,4 @@ demo/
 .claude/settings.local.json
 .env*
 node_modules/
+sitio/*.zip
