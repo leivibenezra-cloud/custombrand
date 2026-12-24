@@ -165,14 +165,14 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
   /* Categorías */
   CATS.forEach((c, i) => {
     const reales = PRENDAS.filter((p) => p.cat === i), ideas = extras.filter((p) => p.cat === i);
-    const campana = { 0: ["col-viento-sur", "viento-sur"], 1: ["col-la-lista", "la-lista"], 2: ["mesa-merch", "esquina"], 3: ["detalle-bordado", "esquina"] }[i];
+    const campana = { 0: ["m-tomi", "viento-sur"], 1: ["m-cata", "la-lista"], 2: ["m-luz", "esquina"], 3: ["m-nico", "esquina"] }[i];
     const corte = reales.length > 4 ? 4 : reales.length;
     const col = campana && COLECCIONES.find((x) => x.slug === campana[1]);
     pagina(c.slug + "/", {
       titulo: c.titulo, desc: c.desc, foto: c.foto, camino: [[c.nav]], indexar: reales.length > 0,
       cuerpo: `<div class="ancho"><header class="titular"><h1>${c.h1}</h1><p>${esc(c.intro)}</p></header>
 ${reales.length ? `${grilla(reales.slice(0, corte), "h2")}
-${campana ? `<figure class="campana">${img(campana[0], "Imagen conceptual")}<figcaption><a class="boton" href="${u(`colecciones/${col.slug}/`)}">Ver ${col.nombre}</a></figcaption></figure>` : ""}
+${campana ? `<figure class="campana retrato"><div class="retrato-texto"><p>Imagen conceptual</p><h2>${c.nav}</h2></div>${img(campana[0], "Imagen conceptual de " + c.nav)}<figcaption><a class="boton" href="${u(`colecciones/${col.slug}/`)}">Ver ${col.nombre}</a></figcaption></figure>` : ""}
 ${reales.length > corte ? grilla(reales.slice(corte), "h2") : ""}` : ""}
 ${ideas.length ? `<section class="ideas-bloque"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(ideas, "h3")}</section>` : ""}</div>
 ${c.guia.length ? `<section class="guia"><div class="ancho guia-grilla">${c.guia.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}<div><h2>Cómo se hace el pedido</h2><p>El mínimo habitual es de ${N.minimo} unidades por modelo y la producción lleva hasta 20 días hábiles. <a href="${u("como-comprar/")}">Ver el paso a paso</a> o comparar las <a href="${u("tecnicas-de-estampado/")}">técnicas de estampado</a>.</p></div></div></section>` : ""}
@@ -207,7 +207,8 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
       desc: `${p.corto} Personalizada con tu logo por mayor, mínimo habitual de ${N.minimo} unidades. Envíos a todo el país.`.replace("Personalizada", /^(Camper(a)|Remera|Gorra)/.test(p.nombre) ? "Personalizada" : "Personalizado"),
       foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina",
       cuerpo: `<div class="ancho ficha" data-prenda="${p.id}"${p.probador ? ` data-modelo="${p.probador}"` : ""}>
-<div class="galeria"><figure class="principal">${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>
+<div class="galeria"><figure class="principal">${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}<figcaption>Imagen conceptual de referencia</figcaption></figure>
+<div class="detalles" aria-hidden="true"><span>${img(portada(p), "")}</span><span>${img(portada(p), "")}</span></div>
 <p class="minimo">Imagen conceptual en un solo color. El producto final puede variar.</p></div>
 <div class="detalle"><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
 ${p.probador ? `<div class="nombre"><label for="equipo">Miralo con el nombre de tu equipo</label><input id="equipo" maxlength="14" placeholder="Tu equipo" autocomplete="off" spellcheck="false"></div>` : ""}<form class="armado" data-nombre="${esc(nombre)}">

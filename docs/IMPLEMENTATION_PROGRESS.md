@@ -52,3 +52,9 @@ cd sitio; node armar.mjs; node revisar.mjs
 - [ ] צילומים אמיתיים של המוצרים, כשיהיו.
 - [ ] עמוד פרטיות (טקסט מהעסק).
 - [ ] עדיין לא נבנה מה-Blueprint: סרגל קנייה קבוע בנייד, מונה "2 de 6" בגלריה, תת-קטגוריות, איורי מיקום הדפסה.
+
+## Segunda dirección de arte (2026-12-24, noche)
+- Portada: "La Lista" a pantalla completa (seis espaldas con nombre y número en HTML; el visitante escribe el nombre de su equipo).
+- Mosaico de productos, campañas a todo el ancho, "Para quién" tipográfico, títulos grandes, producto destacado por categoría, dos detalles por ficha, transiciones entre páginas.
+- Publicado en https://leivibenezra-cloud.github.io/custombrand/ (vista previa, noindex).
+- Pendiente: fotos nuevas (grupo y 4 colecciones) cuando se renueven los créditos de Figma.
