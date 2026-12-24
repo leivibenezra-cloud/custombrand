@@ -1,0 +1,12 @@
+sitio/dist/
+sitio/publicar/
+sitio/originales-ia/
+sitio/public/assets/fotos/
+sitio/public/assets/recortes/
+sitio/public/assets/prendas/
+respaldo-sitio-*/
+Nueva carpeta/
+demo/
+.claude/settings.local.json
+.env*
+node_modules/

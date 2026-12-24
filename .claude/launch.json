@@ -1,0 +1,40 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "leivitop",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/mab11/streaming-platform",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "custombrand-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4321",
+        "--directory",
+        "C:/Users/mab11/custombrand/demo"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "custombrand-sitio",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4322",
+        "--directory",
+        "C:/Users/mab11/custombrand/sitio/dist"
+      ],
+      "port": 4322
+    }
+  ]
+}
