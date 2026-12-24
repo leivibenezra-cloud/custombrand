@@ -4,7 +4,7 @@
 
 ## איך מריצים
 ```powershell
-cd C:\Users\mab11\custombrand\sitio; node armar.mjs; node revisar.mjs
+cd sitio; node armar.mjs; node revisar.mjs
 ```
 תצוגה: שרת `custombrand-sitio` מ-`.claude/launch.json` (http://localhost:4322).
 
