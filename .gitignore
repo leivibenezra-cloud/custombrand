@@ -11,3 +11,4 @@ demo/
 .env*
 node_modules/
 sitio/*.zip
+.cloudflare/
