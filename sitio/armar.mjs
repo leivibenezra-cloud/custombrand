@@ -208,6 +208,7 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
       foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina",
       cuerpo: `<div class="ancho ficha" data-prenda="${p.id}"${p.probador ? ` data-modelo="${p.probador}"` : ""}>
 <div class="galeria"><figure class="principal">${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>
+<div class="detalles" aria-hidden="true"><span>${img(portada(p), "")}</span><span>${img(portada(p), "")}</span></div>
 <p class="minimo">Imagen conceptual en un solo color. El producto final puede variar.</p></div>
 <div class="detalle"><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
 ${p.probador ? `<div class="nombre"><label for="equipo">Miralo con el nombre de tu equipo</label><input id="equipo" maxlength="14" placeholder="Tu equipo" autocomplete="off" spellcheck="false"></div>` : ""}<form class="armado" data-nombre="${esc(nombre)}">
