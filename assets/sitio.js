@@ -50,9 +50,18 @@ if (campoEquipo) {
   campoEquipo.addEventListener("input", () => { equipo = campoEquipo.value; try { localStorage.setItem("cb-equipo", equipo); } catch {} $$(".estampa").forEach(estampar); });
   $$(".estampa").forEach(estampar);
 }
-/* ---------- Portada: la foto acompaña a la categoría ---------- */
-const fotoCats = $(".cats-foto img");
-if (fotoCats) for (const a of $$(".cats a[data-foto]")) a.onpointerenter = a.onfocus = () => { fotoCats.removeAttribute("srcset"); fotoCats.src = a.dataset.foto; };
+
+/* ---------- Portada: el nombre del equipo en las seis espaldas ---------- */
+const campoTapa = $("#equipo-tapa");
+if (campoTapa) {
+  const escribirEspaldas = () => {
+    const t = campoTapa.value.trim();
+    for (const s of $$(".del-equipo")) { s.textContent = t; s.style.fontSize = Math.min(1.6, 17 / Math.max(1, t.length)) + "cqw"; }
+  };
+  campoTapa.value = equipo;
+  campoTapa.addEventListener("input", () => { equipo = campoTapa.value; try { localStorage.setItem("cb-equipo", equipo); } catch {} escribirEspaldas(); });
+  escribirEspaldas();
+}
 
 /* ---------- Consultar una idea ---------- */
 for (const b of $$("[data-consulta]")) {
