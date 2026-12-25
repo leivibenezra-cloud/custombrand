@@ -16,7 +16,7 @@ Hoy no hay ninguna foto de producción real. Todas las imágenes son conceptuale
 | Camperón con recortes de color | Gris, blanco y azul |
 | Rompeviento bomber bicolor para chicos | Gris y azul |
 
-Los demás colores que no son el de la imagen original son **simulados** con `sitio/herramientas/colorear.py`. La ficha dice "con color simulado". En el buzo canguro claro queda una sombra oscura chica bajo un brazo.
+Los demás colores que no son el de la imagen original son **simulados** con `sitio/herramientas/colorear.py`. La ficha dice "con color simulado".
 
 **Vistas.** Ninguna prenda tiene espalda ni detalle propio. Solo la bomber, la remera y la gorra tienen una segunda vista (puesta). Para cada prenda hacen falta: frente, espalda, detalle de tela y una estampa o bordado terminado.
 

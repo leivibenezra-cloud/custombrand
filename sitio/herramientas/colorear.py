@@ -8,7 +8,7 @@ C = dict(negro="#232325", marino="#1f2c50", azul="#1c5cc4", rojo="#c01d22", gris
          blanco="#efefec", crudo="#ebdfca", marron="#5a4238", verde="#7bb7a1", **{"negro-y-amarillo": "#e8b51f"})
 # prenda: (color de la imagen, cómo se separa la tela del fondo, colores a crear)
 P = {
- "bomber": ("marino", "azul", "negro azul topo bordo"), "puffer": ("rojo", "rojo", "negro marino azul gris"),
+ "bomber": ("marino", "todo", "negro azul topo bordo"), "puffer": ("rojo", "rojo", "negro marino azul gris"),
  "cire": ("azul", "azul", "negro rojo marino gris"), "camperon": ("gris", "fria", "negro marino azul rojo"),
  "camperon-largo": ("rojo", "rojo", "negro marino azul topo"), "rompeviento": ("azul", "azul", "topo rojo marino gris"),
  "anorak": ("azul", "azul", "marino rojo gris negro"), "canguro": ("marino", "todo", "negro marron blanco azul rojo crudo"),
@@ -50,12 +50,13 @@ def mascara(bgr, modo, id=""):
         m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
         co, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); cv2.drawContours(m, co, -1, 1, -1); m = cv2.dilate(cv2.medianBlur(m, 7), np.ones((3, 3), np.uint8))
         return cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1)
+    if modo == "todo":  # canguro y bomber son de un solo color: lo azul y lo casi negro es tela, porque la sombra de la pared nunca es tan oscura
+        r = cv2.medianBlur(((m > .45) | (cv2.GaussianBlur(L, (0, 0), 1) < 17)).astype(np.uint8), 9)
+        n, et, st, _ = cv2.connectedComponentsWithStats(r); r = (et == 1 + st[1:, 4].argmax()).astype(np.uint8)
+        co, _ = cv2.findContours(r, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); cv2.drawContours(r, co, -1, 1, -1)
+        return paso(cv2.GaussianBlur(r.astype(np.float32), (0, 0), 2.5), .25, .75)  # borde parejo, sin dientes
     # solo la mancha grande: fuera quedan motas de la pared
     n, et, st, _ = cv2.connectedComponentsWithStats((m > .3).astype(np.uint8)); ok = np.isin(et, [i for i in range(1, n) if st[i, 4] > 150])
-    if modo == "todo":  # el canguro es de un solo color: también entran los pliegues casi negros
-        r = cv2.morphologyEx(((m > .3) & ok).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-        co, _ = cv2.findContours(r, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); d = np.zeros_like(r); cv2.drawContours(d, co, -1, 1, -1)
-        return np.maximum(m * d, cv2.GaussianBlur((cv2.erode(d, np.ones((3, 3))) * (L < 22)).astype(np.float32), (0, 0), 1.2))
     return m * cv2.dilate(ok.astype(np.float32), np.ones((5, 5)))
 
 def pintar(rgb, m, c, suave):
