@@ -30,7 +30,13 @@ const fondo = (c) => {
 };
 // Imágenes: todas en assets/campana, conceptuales. Una por producto; los colores se siguen eligiendo aparte.
 const ruta = (n, suf = "") => `/assets/campana/${n}${suf}.jpg`;
-const MEDIDAS = { "col-primer-dia": [1200, 939], "taller-bordado": [1536, 1024], "taller-estampa": [1536, 1024], accesorios: [1536, 1024] };
+// Foto grande de las categorías que solo tienen ideas: [foto, descripción]
+const FOTO_CAT = {
+  "ropa-deportiva-personalizada": ["voley", "Tres jugadoras de vóley con camisetas violeta y turquesa, una en pleno salto"],
+  "merchandising-para-eventos": ["evento", "Cuatro personas del equipo de un evento con remeras verdes iguales y cintas coral, junto al escenario"],
+  "ropa-de-trabajo-personalizada": ["oficio", "Una carpintera con camisa de trabajo verde oliva midiendo una madera"],
+};
+const MEDIDAS = { basquet: [1100, 1008], "col-primer-dia": [1200, 939], "taller-bordado": [1536, 1024], "taller-estampa": [1536, 1024], accesorios: [1536, 1024] };
 const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : [1536, 864]);
 const portada = (p) => `p-${p.id}`;
 const PORTADA = { bomber: 21, puffer: 29, cire: 39, camperon: 46, "camperon-largo": 76, rompeviento: 53, bitono: 61, tricolor: 69, anorak: 85, canguro: 157, redondo: 0, largo: 152, remera: 164, piluso: 172, gorra: 169, beanie: 171, "k-corte": 121, "k-lisa": 135, "k-bomber": 128, "k-abrigo": 93, "k-bitono": 102, "k-sherpa": 109 };
@@ -193,8 +199,8 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
 ${reales.length ? `${grilla(reales.slice(0, corte), "h2")}
 ${campana ? `<figure class="campana">${img(campana[0], `Colección ${col.nombre}`)}<figcaption><a class="boton" href="${u(`colecciones/${col.slug}/`)}">Ver ${col.nombre}</a></figcaption></figure>` : ""}
 ${reales.length > corte ? grilla(reales.slice(corte), "h2") : ""}` : ""}
-${c.slug === "ropa-deportiva-personalizada" ? `<figure class="campana">${img("vestuario", "Vestuario con camisetas de fútbol, básquet, vóley, rugby, running y hockey")}</figure>` : ""}
-${ideas.length ? `<section class="ideas-bloque${reales.length || c.slug === "ropa-deportiva-personalizada" ? "" : " solas"}"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(conFotoAntes(ideas), "h3")}</section>` : ""}</div>
+${FOTO_CAT[c.slug] ? `<figure class="campana">${img(...FOTO_CAT[c.slug], { prioridad: true })}</figure>` : ""}
+${ideas.length ? `<section class="ideas-bloque${reales.length || FOTO_CAT[c.slug] ? "" : " solas"}"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(conFotoAntes(ideas), "h3")}</section>` : ""}</div>
 ${c.guia.length ? `<section class="guia"><div class="ancho guia-grilla">${c.guia.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}<div><h2>Cómo se hace el pedido</h2><p>El mínimo habitual es de ${N.minimo} unidades por modelo y la producción lleva hasta 20 días hábiles. <a href="${u("como-comprar/")}">Ver el paso a paso</a> o comparar las <a href="${u("tecnicas-de-estampado/")}">técnicas de estampado</a>.</p></div></div><p class="ancho chips-enlaces">Para quién: ${RUBROS.map((r) => `<a class="chip" href="${u(r.slug + "/")}">${r.nav}</a>`).join("")}</p></section>` : ""}
 ${cierre}`,
     });
@@ -250,7 +256,7 @@ ${p.probador ? `<p class="otras"><a class="enlace" href="${u("probador/")}?prend
   }
 
   /* Rubros */
-  const FOTO_RUBRO = { "camperas-para-clubes": "col-tercer-tiempo", "ropa-para-colegios": "col-la-lista", "indumentaria-para-empresas": "col-primer-dia" };
+  const FOTO_RUBRO = { "camperas-para-clubes": "col-tercer-tiempo", "ropa-para-colegios": "col-la-lista", "indumentaria-para-empresas": "cafe" };
   for (const r of RUBROS) pagina(r.slug + "/", {
     titulo: r.titulo, desc: r.desc, foto: FOTO_RUBRO[r.slug], camino: [[r.nav]],
     cuerpo: `<div class="ancho rubro-tapa s-${r.slug}"><div><h1>${r.h1}</h1><p>${esc(r.intro)}</p><p class="acciones"><a class="boton" href="#prendas">Ver prendas</a><a class="enlace" href="${wa(`Hola CustomBrand, busco indumentaria para: ${r.nav.toLowerCase()}.`)}">Consultar por WhatsApp</a></p></div><div class="kit">${img(FOTO_RUBRO[r.slug], `Prendas para ${r.nav.toLowerCase()}`, { prioridad: true })}</div></div>

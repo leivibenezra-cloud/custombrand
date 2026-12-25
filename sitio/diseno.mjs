@@ -42,7 +42,7 @@ const ESPALDAS = [["Martu", 4, 6.3], ["Juani", 7, 23.4], ["Sofi", 10, 40.1], ["C
 // Índice visual de productos: [foto, nombre, dirección, nota]
 const MOSAICO = [
   ["m-tomi", "Camperas", "camperas-personalizadas/"], ["m-cata", "Buzos", "buzos-personalizados/"], ["m-luz", "Remeras", "remeras-personalizadas/"],
-  ["m-nico", "Gorras", "gorras-y-pilusos-personalizados/"], ["p-k-sherpa", "Chicos", "camperas-para-chicos/"], ["m-mei", "Deportiva", "ropa-deportiva-personalizada/", "Idea"],
+  ["m-nico", "Gorras", "gorras-y-pilusos-personalizados/"], ["p-k-sherpa", "Chicos", "camperas-para-chicos/"], ["basquet", "Deportiva", "ropa-deportiva-personalizada/", "Idea"],
 ];
 
 export function inicio({ u, N, CATS, RUBROS, TECNICAS, porId, grilla, preguntas, PREGUNTAS, extras, img, ruta, wa, esc }) {
@@ -66,7 +66,7 @@ export function inicio({ u, N, CATS, RUBROS, TECNICAS, porId, grilla, preguntas,
 
 `.trimEnd() + `
 
-<section class="mundo" aria-labelledby="t-deporte"><img src="/assets/campana/vestuario.jpg" width="1536" height="864" alt="Vestuario con camisetas de fútbol, básquet, vóley, rugby, running y hockey" loading="lazy">
+<section class="mundo" aria-labelledby="t-deporte"><img src="/assets/campana/futbol.jpg" width="1536" height="864" alt="Equipo de fútbol abrazado en ronda, visto desde arriba, con camisetas a rayas rojas y blancas" loading="lazy">
 <div class="ancho mundo-texto"><h2 id="t-deporte">Cada deporte, sus colores</h2><p>Fútbol, básquet, vóley, rugby, hockey y running. Son ideas: te confirmamos qué se puede hacer.</p><a class="boton" href="${u("ropa-deportiva-personalizada/")}">Ver las camisetas</a></div>
 <div class="ancho deporte-lista">${grilla(["DE01", "DE06", "DE09", "DE10", "DE11"].map((id) => extras.find((p) => p.id === id)))}</div></section>
 
