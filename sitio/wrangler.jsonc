@@ -1,0 +1,9 @@
+{
+  // Publicación en Cloudflare. Los dominios se administran en el panel, no acá.
+  // Compilar: node armar.mjs --publicar && node revisar.mjs publicar
+  // Publicar: npx wrangler deploy
+  "name": "custombrand",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./publicar", "not_found_handling": "404-page" }
+}

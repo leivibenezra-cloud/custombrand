@@ -106,6 +106,7 @@ export const PRENDAS = [
     fotos: [f(74, "Negro"), f(78, "Azul marino"), f(77, "Azul"), f(76, "Rojo"), f(75, "Topo"), f(80, null, "espalda"), f(73, null, "detalle del cierre")] },
   { id: "rompeviento", breve: "Rompeviento", cat: 0, slug: "campera-rompeviento-unisex", talle: AB, nombre: "Campera rompeviento unisex", corto: "Liviana, de secado rápido, en dos colores.",
     texto: "Rompeviento liviano con canesú de otro color y capucha que se ajusta con tancas. Sirve para entrenar, viajar o trabajar afuera.",
+    nota: "En la imagen no se ve el canesú de otro color.",
     datos: ["Tejido liviano y de secado rápido", "Impermeable", "Capucha ajustable con tancas", "Bolsillos con cierre", "Corte cómodo"],
     fotos: [f(52, "Topo"), f(56, "Rojo"), f(53, "Azul"), f(54, "Azul marino"), f(55, "Gris"), f(57, null, "espalda")] },
   { id: "bitono", breve: "Bitono", cat: 0, slug: "camperon-bitono", talle: AB, nombre: "Camperón bitono con capucha", corto: "Forrado, con cierre y franjas a contratono.",
@@ -154,6 +155,7 @@ export const PRENDAS = [
 
   { id: "k-corte", breve: "Con corte", cat: 4, slug: "rompeviento-bomber-con-corte-chicos", talle: CH, nombre: "Rompeviento bomber con corte de color", corto: "Liviano e impermeable, con canesú blanco.",
     texto: "El preferido para escuelitas de fútbol: el canesú blanco deja que el color del club se vea desde la tribuna.",
+    nota: "En la imagen el recorte blanco va en diagonal.",
     datos: ["Tejido liviano y de secado rápido", "Impermeable", "Bolsillos prácticos", "Cierre frontal", "Corte cómodo"],
     fotos: [f(118, "Azul"), f(121, "Rojo"), f(119, "Azul marino", "frente y espalda"), f(117, null, "espalda en azul"), f(120, null, "espalda en rojo")] },
   { id: "k-lisa", breve: "Lisa", cat: 4, slug: "rompeviento-liso-chicos", talle: CH, probador: "kids", nombre: "Rompeviento liso con vivo blanco", corto: "Impermeable, con vivo blanco en el corte.",
@@ -170,6 +172,7 @@ export const PRENDAS = [
     fotos: [f(92, "Negro"), f(94, "Azul"), f(93, "Rojo"), f(95, "Gris"), f(96, null, "espalda")] },
   { id: "k-bitono", breve: "Matelaseado", cat: 4, slug: "camperon-bitono-matelaseado-chicos", talle: CH, nombre: "Camperón bitono matelaseado", corto: "Largo, impermeable y con hombros blancos.",
     texto: "Camperón largo con hombros y capucha en blanco, para esperar en el banco sin pasar frío.",
+    nota: "En la imagen los hombros van en otro tono, no en blanco.",
     datos: ["Matelaseado, con relleno liviano y cálido", "Impermeable", "Largo pensado para el frío", "Capucha integrada", "Cierre frontal completo"],
     fotos: [f(99, "Azul marino"), f(102, "Azul"), f(101, "Rojo"), f(103, "Gris"), f(104, null, "espalda"), f(105, null, "detalle del cierre")] },
   { id: "k-sherpa", breve: "Con sherpa", cat: 4, slug: "campera-cire-con-sherpa-chicos", talle: CH, nombre: "Campera ciré forrada con sherpa", corto: "Exterior de ciré e interior de sherpa.",
@@ -213,7 +216,7 @@ export const TECNICAS = [
 ];
 
 export const PASOS = [
-  ["Elegís las prendas", "Sumás modelos, colores y cantidades a tu lista y nos la mandás por WhatsApp. También podés escribirnos directo."],
+  ["Elegís las prendas", "Sumás modelos, colores y cantidades a tu lista y nos pedís el presupuesto por WhatsApp. También podés escribirnos directo."],
   ["Nos mandás tu logo", "Un logo, un escudo, una frase o una idea. Lo adaptamos a la prenda y, si no tenés diseño, te ayudamos a crearlo desde cero."],
   ["Confirmamos talles y técnica", "Te enviamos la tabla de medidas y definimos cómo se aplica el logo."],
   ["Producimos", "El plazo habitual es de hasta 20 días hábiles, según la cantidad y el tipo de pedido."],
@@ -227,5 +230,6 @@ export const PREGUNTAS = [
   ["¿Cuánto demora la entrega?", "Hasta 20 días hábiles, según la cantidad y el tipo de pedido. Si es urgente, consultanos y vemos cómo priorizarlo."],
   ["¿Qué talles tienen?", "Talles infantiles y de adulto. Te enviamos la tabla de medidas de la prenda que elijas."],
   ["¿Qué formas de pago aceptan?", "Transferencia bancaria y Mercado Pago. En pedidos grandes se puede coordinar una seña y el saldo contra entrega."],
+  ["¿Las fotos son de productos reales?", "No. Son imágenes conceptuales hechas con inteligencia artificial, para mostrar la idea de cada prenda. El producto final puede variar, y antes de producir confirmamos con vos los detalles."],
   ["¿Hacen envíos?", "Sí, a todo el país, por el transporte o correo que elijas. También podés retirar en Buenos Aires con cita previa."],
 ];
