@@ -311,7 +311,7 @@ ${TECNICAS.map(([t, d]) => `<section><h2>${t}</h2><p>${d}</p></section>`).join("
   pagina("nosotros/", {
     titulo: "Quiénes somos | CustomBrand", camino: [["Nosotros"]],
     desc: "CustomBrand personaliza indumentaria para clubes, colegios, empresas y emprendimientos desde Buenos Aires.",
-    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Personalizamos ropa para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${u("contacto/")}">Contactarnos</a></p></div><div class="kit">${img("m-nico", "Persona con campera bomber y gorra negras", { prioridad: true })}</div></div>`,
+    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Personalizamos ropa para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${u("contacto/")}">Contactarnos</a></p></div><div class="kit">${img("grupo", "Grupo de corredores con remeras iguales color coral, estirando en un parque", { prioridad: true })}</div></div>`,
   });
   pagina("contacto/", {
     titulo: "Contacto y presupuestos por WhatsApp | CustomBrand", camino: [["Contacto"]],

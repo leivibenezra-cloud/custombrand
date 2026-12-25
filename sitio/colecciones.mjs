@@ -49,7 +49,7 @@ const ARTES = {
 };
 
 // Qué parte de la foto se ve cuando la pantalla la recorta (celular).
-const FOCO = { "turno-noche": "86% 50%", esquina: "38% 50%", "prueba-de-sonido": "46% 50%", "viento-sur": "46% 50%" };
+const FOCO = { "turno-noche": "40% 50%", esquina: "38% 50%", "prueba-de-sonido": "46% 50%", "viento-sur": "46% 50%" };
 
 export function arte(c, { prioridad = false } = {}) {
   if (fs.existsSync(new URL(`./public/assets/campana/col-${c.slug}.jpg`, import.meta.url))) {
