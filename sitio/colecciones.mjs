@@ -54,7 +54,7 @@ const FOCO = { "turno-noche": "86% 50%", esquina: "68% 50%", "prueba-de-sonido":
 export function arte(c, { prioridad = false } = {}) {
   if (fs.existsSync(new URL(`./public/assets/campana/col-${c.slug}.jpg`, import.meta.url))) {
     const [w, h] = c.slug === "primer-dia" ? [1200, 939] : [1536, 864];
-    return `<span class="afiche con-foto"><img src="/assets/campana/col-${c.slug}.jpg" width="${w}" height="${h}" alt="Imagen conceptual de la colección ${c.nombre}"${FOCO[c.slug] ? ` style="object-position:${FOCO[c.slug]}"` : ""} ${prioridad ? 'fetchpriority="high"' : 'loading="lazy"'}><span class="sello">Concepto. Imagen conceptual</span></span>`;
+    return `<span class="afiche con-foto"><img src="/assets/campana/col-${c.slug}.jpg" width="${w}" height="${h}" alt="Colección ${c.nombre}"${FOCO[c.slug] ? ` style="object-position:${FOCO[c.slug]}"` : ""} ${prioridad ? 'fetchpriority="high"' : 'loading="lazy"'}><span class="sello">Concepto</span></span>`;
   }
-  return `<div class="afiche af-${c.arte}" role="img" aria-label="Boceto de la colección ${c.nombre}">${ARTES[c.arte]()}<span class="sello">Concepto. Imagen conceptual</span></div>`;
+  return `<div class="afiche af-${c.arte}" role="img" aria-label="Boceto de la colección ${c.nombre}">${ARTES[c.arte]()}<span class="sello">Concepto</span></div>`;
 }

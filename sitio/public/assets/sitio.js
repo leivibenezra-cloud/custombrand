@@ -158,10 +158,10 @@ if (ficha) {
     if (r) {
       const hay = Boolean(r.dataset.imagen), visto = hay ? color : base;
       if (grande.getAttribute("src") !== ruta(foto)) { grande.srcset = `${ruta(foto, "-s")} 480w, ${ruta(foto)} 900w`; grande.src = ruta(foto); }
-      grande.alt = `Imagen conceptual: ${nombre} en ${visto.toLowerCase()}`;
+      grande.alt = `${nombre} en ${visto.toLowerCase()}`;
       $(".ampliar", marco)?.setAttribute("aria-label", `Ampliar: ${grande.alt}`);
       leyenda.textContent = !hay ? `Todavía no tenemos imagen en ${color.toLowerCase()}. Esta es en ${base.toLowerCase()}.`
-        : `Imagen conceptual en ${color.toLowerCase()}${color === base ? "" : ", con color simulado"}. El producto final puede variar.`;
+        : `Imagen ilustrativa en ${color.toLowerCase()}. El producto final puede variar.`;
       leyenda.classList.toggle("falta", !hay);
       marco.dataset.visto = visto; form.elegido.value = color;
     }

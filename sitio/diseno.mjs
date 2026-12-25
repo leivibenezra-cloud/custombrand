@@ -34,7 +34,7 @@ export const pie = ({ u, wa, N, CATS, RUBROS }) => `<footer class="pie"><p class
 <nav aria-label="Para quién"><h2>Para quién</h2>${RUBROS.map((r) => `<a href="${u(r.slug + "/")}">${r.nav}</a>`).join("")}<a href="${u("merchandising-para-eventos/")}">Eventos</a><a href="${u("colecciones/")}">Colecciones</a></nav>
 <nav aria-label="Ayuda"><h2>Ayuda</h2><a href="${u("como-comprar/")}">Cómo comprar</a><a href="${u("tecnicas-de-estampado/")}">Técnicas de estampado</a><a href="${u("probador/")}">Probar mi logo</a><a href="${u("preguntas-frecuentes/")}">Preguntas frecuentes</a><a href="${u("nosotros/")}">Nosotros</a><a href="${u("contacto/")}">Contacto</a></nav>
 <div><h2>Contacto</h2><a href="${wa("Hola CustomBrand, quiero hacer una consulta.")}">WhatsApp ${N.whatsappVisible}</a><a href="mailto:${N.email}">${N.email}</a><a href="https://www.instagram.com/${N.instagram}/">@${N.instagram}</a><p>Lunes a jueves de 10 a 18<br>Viernes de 10 a 14</p></div>
-</div><p class="ancho aviso-fotos">Las imágenes de este sitio son conceptuales, generadas con inteligencia artificial. Las personas no son reales y el producto final puede variar.</p></footer>`;
+</div><p class="ancho aviso-fotos">Imágenes ilustrativas. El producto final puede variar.</p></footer>`;
 
 // La Lista: seis espaldas (imagen conceptual) con nombre y número puestos con HTML.
 // x = centro de cada espalda, en % del ancho de la foto.
@@ -50,7 +50,7 @@ export function inicio({ u, N, CATS, RUBROS, TECNICAS, porId, grilla, preguntas,
   const taller = [["det-union", "Unión de dos colores"], ["det-capucha", "Capucha y costuras"], ["det-sherpa", "Interior de sherpa"]];
   return `<section class="tapa" aria-labelledby="t-tapa">
 <div class="lista-marco"><div class="lista">
-<img src="/assets/campana/col-la-lista.jpg" width="1536" height="864" alt="Imagen conceptual: seis personas de espaldas con buzos negros iguales frente a una pared amarilla" fetchpriority="high">
+<img src="/assets/campana/col-la-lista.jpg" width="1536" height="864" alt="Seis personas de espaldas con buzos negros iguales frente a una pared amarilla" fetchpriority="high">
 <ul class="espaldas" aria-hidden="true">${ESPALDAS.map(([n, num, x]) => `<li style="left:${x}%"><span class="del-equipo"></span><span class="apodo">${n}</span><b>${num}</b></li>`).join("")}</ul>
 </div></div>
 <div class="tapa-texto"><p class="lema">Hecho para ir juntos.</p>
@@ -66,11 +66,11 @@ export function inicio({ u, N, CATS, RUBROS, TECNICAS, porId, grilla, preguntas,
 
 `.trimEnd() + `
 
-<section class="mundo" aria-labelledby="t-deporte"><img src="/assets/campana/vestuario.jpg" width="1536" height="864" alt="Imagen conceptual: vestuario con camisetas de fútbol, básquet, vóley, rugby, running y hockey" loading="lazy">
+<section class="mundo" aria-labelledby="t-deporte"><img src="/assets/campana/vestuario.jpg" width="1536" height="864" alt="Vestuario con camisetas de fútbol, básquet, vóley, rugby, running y hockey" loading="lazy">
 <div class="ancho mundo-texto"><h2 id="t-deporte">Cada deporte, sus colores</h2><p>Fútbol, básquet, vóley, rugby, hockey y running. Son ideas: te confirmamos qué se puede hacer.</p><a class="boton" href="${u("ropa-deportiva-personalizada/")}">Ver las camisetas</a></div>
 <div class="ancho deporte-lista">${grilla(["DE01", "DE06", "DE09", "DE10", "DE11"].map((id) => extras.find((p) => p.id === id)))}</div></section>
 
-<section class="mundo" aria-labelledby="t-mundo"><img src="/assets/campana/mesa-merch.jpg" width="1536" height="864" alt="Imagen conceptual: buzo, remera, gorras, mochila, bufanda, medias, taza, botella, cuaderno y bolsa sobre fondo amarillo" loading="lazy">
+<section class="mundo" aria-labelledby="t-mundo"><img src="/assets/campana/mesa-merch.jpg" width="1536" height="864" alt="Buzo, remera, gorras, mochila, bufanda, medias, taza, botella, cuaderno y bolsa sobre fondo amarillo" loading="lazy">
 <div class="ancho mundo-texto"><h2 id="t-mundo">Mucho más que ropa</h2><p>Bolsos, gorras, medias, botellas, cuadernos y kits. Muchas son ideas: te confirmamos qué se puede hacer.</p><a class="boton" href="${u("productos/")}?estado=concepto">Ver las ideas</a></div></section>
 
 <section class="campanas" aria-labelledby="t-colec"><div class="ancho seccion-cabeza"><h2 id="t-colec">Colecciones</h2><a class="enlace" href="${u("colecciones/")}">Ver las ${COLECCIONES.length}</a></div>
@@ -79,7 +79,7 @@ ${dos.map((c) => `<a class="campana-grande" href="${u(`colecciones/${c.slug}/`)}
 <section class="elegidos ancho" aria-labelledby="t-eleg"><h2 id="t-eleg">Disponibles para pedir</h2>${grilla(["canguro", "bitono", "bomber", "piluso"].map(porId))}</section>
 
 <section class="taller" aria-labelledby="t-taller"><div class="ancho taller-grilla">
-<div class="taller-fotos"><figure class="grande">${img("taller-bordado", "Imagen conceptual: tres arcos bordados en hilo amarillo sobre tela negra")}<figcaption>Bordado</figcaption></figure><figure>${img("taller-estampa", "Imagen conceptual: franjas y un círculo negros estampados sobre algodón claro")}<figcaption>Estampado</figcaption></figure>${taller.map(([n, t]) => `<figure>${img(n, `Imagen conceptual: ${t.toLowerCase()}`)}<figcaption>${t}</figcaption></figure>`).join("")}</div>
+<div class="taller-fotos"><figure class="grande">${img("taller-bordado", "Tres arcos bordados en hilo amarillo sobre tela negra")}<figcaption>Bordado</figcaption></figure><figure>${img("taller-estampa", "Franjas y un círculo negros estampados sobre algodón claro")}<figcaption>Estampado</figcaption></figure>${taller.map(([n, t]) => `<figure>${img(n, t)}<figcaption>${t}</figcaption></figure>`).join("")}</div>
 <div class="taller-texto"><h2 id="t-taller">Se nota de cerca</h2><p>Antes de producir definimos con vos cómo se aplica el logo.</p><ul>${TECNICAS.map(([t, , p]) => `<li><b>${t}</b><span>${p}</span></li>`).join("")}</ul><a class="enlace" href="${u("tecnicas-de-estampado/")}">Comparar las técnicas</a></div></div></section>
 
 <section class="quienes ancho" aria-labelledby="t-quien"><h2 id="t-quien">Para quién</h2>
