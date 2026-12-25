@@ -33,15 +33,28 @@ const ruta = (n, suf = "") => `/assets/campana/${n}${suf}.jpg`;
 const MEDIDAS = { "col-primer-dia": [1200, 939], "taller-bordado": [1536, 1024], "taller-estampa": [1536, 1024], accesorios: [1536, 1024] };
 const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : [1536, 864]);
 const portada = (p) => `p-${p.id}`;
-const PORTADA = { bomber: 21, puffer: 29, cire: 39, camperon: 46, "camperon-largo": 76, rompeviento: 53, bitono: 61, tricolor: 69, anorak: 85, canguro: 160, redondo: 0, largo: 152, remera: 164, piluso: 172, gorra: 169, beanie: 171, "k-corte": 121, "k-lisa": 135, "k-bomber": 128, "k-abrigo": 93, "k-bitono": 102, "k-sherpa": 109 };
+const PORTADA = { bomber: 21, puffer: 29, cire: 39, camperon: 46, "camperon-largo": 76, rompeviento: 53, bitono: 61, tricolor: 69, anorak: 85, canguro: 157, redondo: 0, largo: 152, remera: 164, piluso: 172, gorra: 169, beanie: 171, "k-corte": 121, "k-lisa": 135, "k-bomber": 128, "k-abrigo": 93, "k-bitono": 102, "k-sherpa": 109 };
+const slugColor = (c) => (c === "Azul marino" ? "marino" : c.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/g, "-"));
+const hayFoto = (n) => (fs.existsSync(new URL(`./public${ruta(n)}`, import.meta.url)) ? n : null);
 for (const p of PRENDAS) {
   // El color de la foto va primero, así el color elegido por defecto coincide con la imagen
   const de = p.fotos.find((x) => x.n === PORTADA[p.id]) || p.fotos[0];
-  p.fotos = [de, ...p.fotos.filter((x) => x !== de)].map((x) => ({ ...x, n: portada(p) }));
+  // Cada color usa su propia imagen (p-<prenda>--<color>.jpg, ver herramientas/colorear.py).
+  // Si no existe queda en null y el sitio avisa que la imagen es de otro color.
+  const base = de.color || p.fotos.find((x) => x.color)?.color;
+  p.fotos = [de, ...p.fotos.filter((x) => x !== de)].map((x) => ({ ...x, n: !x.color || x.color === base ? portada(p) : hayFoto(`${portada(p)}--${slugColor(x.color)}`) }));
 }
 // Las ideas muestran foto solo si existe p-<id>.jpg
-const fotoIdea = (p) => { const n = `p-${p.id.toLowerCase()}`; return fs.existsSync(new URL(`./public${ruta(n)}`, import.meta.url)) ? n : null; };
-const alt = (p) => `Imagen conceptual: ${nombreLargo(p)}`;
+// Estas son recortes de escenas (herramientas/recortar.sh): alcanzan para la tarjeta, no para verlas muy grandes
+const RECORTES = ["ES01", "ES03", "ES05", "ES07", "ES08", "ES14", "ES15", "ES16", "HI01"];
+const conFotoAntes = (l) => [...l].sort((a, b) => Boolean(fotoIdea(b)) - Boolean(fotoIdea(a)));
+const fotoIdea = (p) => hayFoto(`p-${p.id.toLowerCase()}`);
+const enColor = (p) => (coloresDe(p)[0] ? ` en ${coloresDe(p)[0].color.toLowerCase()}` : "");
+const alt = (p) => `Imagen conceptual: ${nombreLargo(p)}${enColor(p)}`;
+// Otras vistas que existen de verdad: [imagen, qué se ve]
+const VISTAS = { bomber: [["m-nico", "Puesta, en negro"]], remera: [["m-luz", "Puesta, sin estampa"]], gorra: [["m-nico", "Puesta, en negro"]] };
+// Dónde va el nombre del equipo sobre la imagen: centro x, centro y y ancho, en %
+const ESTAMPA = { cire: [59, 36, 12], camperon: [58, 35, 12], anorak: [60, 47, 14], canguro: [50, 46, 27], redondo: [51, 46, 27], kids: [59, 46, 12] };
 
 /* ---------- Catálogo completo: disponibles + por confirmar + conceptos ---------- */
 const NUEVAS = [
@@ -76,18 +89,20 @@ function armarSitio() {
     return `<img src="${ruta(n)}"${set} width="${w}" height="${h}" alt="${esc(a)}"${clase && ` class="${clase}"`} ${prioridad ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
   };
   const urlPrenda = (p) => u(`${CATS[p.cat].slug}/${p.slug}/`);
-  const muestras = (p) => `<span class="muestras">${coloresDe(p).slice(0, 6).map((x) => `<i style="background:${fondo(x.color)}"></i>`).join("")}<span>${coloresDe(p).length > 1 ? `${coloresDe(p).length} colores` : ""}</span></span>`;
+  const muestras = (p) => (coloresDe(p).length ? `<span class="muestras">${coloresDe(p).slice(0, 7).map((x) => `<i style="background:${fondo(x.color)}"></i>`).join("")}<span>${coloresDe(p).length === 1 ? "1 color" : `${coloresDe(p).length} colores`}</span></span>` : "");
+  // Una sola tarjeta para todo el sitio: imagen, estado, categoría, nombre y lo que se sepa (mínimo y colores)
   const tarjeta = (p, nivel = "h3") => {
-    const c = CATS[p.cat];
-    if (p.estado) return `<li class="tarjeta idea ${p.estado}" data-cat="${c.slug}" data-estado="${p.estado}" data-txt="${esc(`${p.nombre} ${c.nav} ${p.texto}`.toLowerCase())}" data-fotos="{}">
-<a href="${urlPrenda(p)}">${fotoIdea(p) ? `<span class="foto">${img(fotoIdea(p), `Imagen conceptual: ${p.nombre}`)}</span>` : `<span class="foto sin-foto" aria-hidden="true">${esc(c.nav)}</span>`}<span class="rotulo">${ESTADOS[p.estado].rotulo}</span><${nivel}>${esc(p.nombre)}</${nivel}></a>
-<p>${esc(p.texto)}</p></li>`;
-    const fotos = Object.fromEntries(coloresDe(p).flatMap((x) => partes(x.color).map((t, i) => [t, x.n, i])).sort((a, b) => b[2] - a[2]));
-    return `<li class="tarjeta" data-cat="${c.slug}" data-estado="disponible" data-txt="${esc(`${nombreLargo(p)} ${c.nav} ${p.corto}`.toLowerCase())}" data-fotos="${esc(JSON.stringify(fotos))}">
-<a href="${urlPrenda(p)}"><span class="foto">${img(portada(p), nombreLargo(p))}</span><${nivel}>${esc(nombreLargo(p))}</${nivel}></a>
-<p>Mínimo habitual: ${N.minimo}</p>${muestras(p)}</li>`;
+    const c = CATS[p.cat], idea = Boolean(p.estado), foto = idea ? fotoIdea(p) : portada(p), nombre = idea ? p.nombre : nombreLargo(p);
+    const fotos = idea ? {} : Object.fromEntries(coloresDe(p).flatMap((x) => partes(x.color).map((t, i) => [t, x.n, i])).sort((a, b) => b[2] - a[2]));
+    const titulo = `<${nivel}>${esc(nombre)}</${nivel}>`;
+    const datos = `<span class="ficha-corta"><span class="rotulo ${p.estado || "disponible"}">${idea ? ESTADOS[p.estado].rotulo : "Disponible"}</span><span>${esc(c.nav)}</span></span>`;
+    return `<li class="tarjeta${idea ? ` idea ${p.estado}` : ""}${foto ? "" : " sin"}" data-cat="${c.slug}" data-estado="${p.estado || "disponible"}" data-txt="${esc(`${nombre} ${c.nav} ${idea ? p.texto : p.corto}`.toLowerCase())}" data-fotos="${esc(JSON.stringify(fotos))}"${idea || !coloresDe(p)[0] ? "" : ` data-base="${esc(coloresDe(p)[0].color.toLowerCase())}"`}>
+<a href="${urlPrenda(p)}">${foto ? `<span class="foto">${img(foto, idea ? `Imagen conceptual: ${nombre}` : alt(p))}</span>${datos}${titulo}` : `<div class="foto sin-foto">${titulo}</div>${datos}`}</a>
+<p>${idea ? esc(p.texto) : `Mínimo habitual: ${N.minimo}`}</p>${idea ? "" : muestras(p)}</li>`;
   };
-  const grilla = (lista, nivel) => `<ul class="grilla">${lista.map((p) => tarjeta(p, nivel)).join("")}</ul>`;
+  // La primera tarjeta se agranda solo si así no quedan huecos en la fila
+  const huecos = (n, crece) => `n-${Math.min(n, 4)}${crece && n >= 5 && n % 4 === 1 ? " d4" : ""}${crece && n >= 3 && n % 3 === 0 ? " d3" : ""}${n % 2 ? " impar" : ""}`;
+  const grilla = (lista, nivel, clase = huecos(lista.length, !lista[0].estado || fotoIdea(lista[0]))) => `<ul class="grilla ${clase}">${lista.map((p) => tarjeta(p, nivel)).join("")}</ul>`;
   const porId = (id) => { const p = PRENDAS.find((x) => x.id === id); if (!p) throw new Error("Prenda inexistente: " + id); return p; };
 
   const migas = (items) => `<nav class="migas" aria-label="Ubicación"><ol><li><a href="${u()}">Inicio</a></li>${items.map(([t, r]) => (r ? `<li><a href="${u(r)}">${esc(t)}</a></li>` : `<li aria-current="page">${esc(t)}</li>`)).join("")}</ol></nav>`;
@@ -100,6 +115,8 @@ function armarSitio() {
     const canonica = `${N.dominio}/${ruta}`;
     if (indexar) urls.push(canonica);
     const datos = [...ld];
+    if (foto && !hayFoto(foto)) throw new Error("No existe la foto para compartir: " + foto);
+    const fotoOg = foto || "col-la-lista";
     if (camino.length) datos.push({
       "@type": "BreadcrumbList",
       itemListElement: [["Inicio", ""], ...camino].map(([name, r], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${N.dominio}/${r ?? ruta}` })),
@@ -113,7 +130,7 @@ function armarSitio() {
 <meta name="description" content="${esc(desc)}">
 ${PUBLICAR && indexar ? `<link rel="canonical" href="${canonica}">` : '<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:site_name" content="CustomBrand">
-<meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}">${PUBLICAR ? `<meta property="og:url" content="${canonica}"><meta property="og:image" content="${N.dominio}/assets/campana/${fs.existsSync(path.join(RAIZ, "public/assets/campana", `${foto}.jpg`)) ? foto : "col-la-lista"}.jpg">` : ""}
+<meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}">${PUBLICAR ? `<meta property="og:url" content="${canonica}"><meta property="og:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg"><meta property="og:image:width" content="${medida(fotoOg)[0]}"><meta property="og:image:height" content="${medida(fotoOg)[1]}"><meta property="og:image:alt" content="${esc(titulo.split(" | ")[0])}, imagen conceptual"><meta name="twitter:card" content="summary_large_image">` : ""}
 <meta name="theme-color" content="#ffd400">
 ${["special-gothic-latin-wght-normal.woff2", "special-gothic-condensed-one-latin-400-normal.woff2", "special-gothic-expanded-one-latin-400-normal.woff2"].map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join("\n")}
 <link rel="stylesheet" href="/assets/marca.css">
@@ -125,7 +142,7 @@ ${encabezado(ctx)}
 <main id="contenido">${camino.length ? `<div class="ancho">${migas(camino)}</div>` : ""}
 ${cuerpo}</main>
 ${pie(ctx)}
-<script src="/assets/prendas.js" defer></script><script src="/assets/probador-datos.js" defer></script><script src="/assets/sitio.js" defer></script>${scripts.map((s) => `<script src="/assets/${s}" defer></script>`).join("")}
+<script src="/assets/prendas.js" defer></script><script src="/assets/sitio.js" defer></script>${scripts.map((s) => `<script src="/assets/${s}" defer></script>`).join("")}
 </body>
 </html>`;
     const archivo = path.join(SALIDA, base, ruta, ruta.endsWith(".html") ? "" : "index.html");
@@ -155,13 +172,13 @@ ${pie(ctx)}
 ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible", "Disponibles"], ["a-confirmar", "A confirmar"], ["concepto", "Conceptos"], ["", "Todos"]], "disponible")}</fieldset>
 <fieldset><legend>Categoría</legend>${radios("tipo", [["", "Todas"], ...cats.map((c) => [c.slug, c.nav])], "")}</fieldset>` : ""}
 <fieldset><legend>Color</legend><div class="colores">${COLORES.map((c) => `<label class="color" title="${c}"><input type="radio" name="color" value="${c}"><i style="background:${tono(c)}"></i><span class="oculto">${c}</span></label>`).join("")}</div></fieldset>
-<button type="reset" class="enlace">Quitar filtros</button></form></details>`;
+<div class="filtros-pie"><button type="button" class="boton ver-resultados">Ver productos</button><button type="reset" class="enlace">Quitar filtros</button></div></form></details>`;
   const todos = [...PRENDAS, ...extras];
   pagina("productos/", {
     titulo: "Catálogo de ropa y merchandising por mayor | CustomBrand", camino: [["Productos"]],
     desc: `${PRENDAS.length} prendas disponibles para personalizar y ${extras.length} ideas para consultar: camperas, buzos, remeras, gorras, bolsos, kits y más.`,
     cuerpo: `<div class="ancho"><header class="titular"><h1>Productos</h1><p>${PRENDAS.length} disponibles y ${extras.length} ideas para consultar. El mínimo habitual es de ${N.minimo} unidades por modelo.</p></header>
-<div class="listado">${filtros(true)}<div><p class="conteo" aria-live="polite">${todos.length} productos</p>${grilla(todos, "h2")}<p class="vacio" hidden>No encontramos nada con esos filtros. Sacá alguno o contanos qué buscás.</p></div></div></div>`,
+<div class="listado">${filtros(true)}<div><p class="conteo" aria-live="polite">${todos.length} productos</p>${grilla(todos, "h2", "")}<p class="vacio" hidden>No encontramos nada con esos filtros. Sacá alguno o contanos qué buscás.</p></div></div></div>`,
   });
 
   /* Categorías */
@@ -177,8 +194,8 @@ ${reales.length ? `${grilla(reales.slice(0, corte), "h2")}
 ${campana ? `<figure class="campana">${img(campana[0], "Imagen conceptual")}<figcaption><a class="boton" href="${u(`colecciones/${col.slug}/`)}">Ver ${col.nombre}</a></figcaption></figure>` : ""}
 ${reales.length > corte ? grilla(reales.slice(corte), "h2") : ""}` : ""}
 ${c.slug === "ropa-deportiva-personalizada" ? `<figure class="campana">${img("vestuario", "Imagen conceptual: vestuario con camisetas de fútbol, básquet, vóley, rugby, running y hockey")}</figure>` : ""}
-${ideas.length ? `<section class="ideas-bloque"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(ideas, "h3")}</section>` : ""}</div>
-${c.guia.length ? `<section class="guia"><div class="ancho guia-grilla">${c.guia.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}<div><h2>Cómo se hace el pedido</h2><p>El mínimo habitual es de ${N.minimo} unidades por modelo y la producción lleva hasta 20 días hábiles. <a href="${u("como-comprar/")}">Ver el paso a paso</a> o comparar las <a href="${u("tecnicas-de-estampado/")}">técnicas de estampado</a>.</p></div></div></section>` : ""}
+${ideas.length ? `<section class="ideas-bloque${reales.length || c.slug === "ropa-deportiva-personalizada" ? "" : " solas"}"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(conFotoAntes(ideas), "h3")}</section>` : ""}</div>
+${c.guia.length ? `<section class="guia"><div class="ancho guia-grilla">${c.guia.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}<div><h2>Cómo se hace el pedido</h2><p>El mínimo habitual es de ${N.minimo} unidades por modelo y la producción lleva hasta 20 días hábiles. <a href="${u("como-comprar/")}">Ver el paso a paso</a> o comparar las <a href="${u("tecnicas-de-estampado/")}">técnicas de estampado</a>.</p></div></div><p class="ancho chips-enlaces">Para quién: ${RUBROS.map((r) => `<a class="chip" href="${u(r.slug + "/")}">${r.nav}</a>`).join("")}</p></section>` : ""}
 ${cierre}`,
     });
   });
@@ -188,10 +205,10 @@ ${cierre}`,
     const c = CATS[p.cat], e = ESTADOS[p.estado];
     const enColeccion = COLECCIONES.filter((x) => x.ids.includes(p.id));
     pagina(`${c.slug}/${p.slug}/`, {
-      titulo: `${p.nombre} | CustomBrand`, indexar: false, camino: [[c.nav, c.slug + "/"], [p.nombre]],
+      titulo: `${p.nombre} | CustomBrand`, indexar: false, foto: fotoIdea(p) || undefined, camino: [[c.nav, c.slug + "/"], [p.nombre]],
       desc: `${p.nombre}: ${p.texto} ${MENSAJE}`.slice(0, 165),
-      cuerpo: `<div class="ancho ficha idea-ficha">${fotoIdea(p) ? `<div class="galeria"><figure class="principal">${img(fotoIdea(p), `Imagen conceptual: ${p.nombre}`, { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure><p class="minimo">Imagen conceptual. Colores y diseño a elección.</p></div>` : `<div class="principal sin-foto ${p.estado}" aria-hidden="true">${esc(c.nav)}</div>`}
-<div class="detalle"><p class="rotulo">${e.rotulo}</p><h1>${esc(p.nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
+      cuerpo: `<div class="ancho ficha idea-ficha">${fotoIdea(p) ? `<div class="galeria${RECORTES.includes(p.id) ? " chica" : ""}"><figure class="principal">${img(fotoIdea(p), `Imagen conceptual: ${p.nombre}`, { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure><p class="leyenda">Imagen conceptual. Colores y diseño a elección.</p></div>` : `<div class="principal sin-foto ${p.estado}"><p>${esc(c.nav)}</p><p class="minimo">Todavía no tenemos una imagen de esta idea.</p></div>`}
+<div class="detalle"><p class="ficha-corta"><span class="rotulo ${p.estado}">${e.rotulo}</span><span>${esc(c.nav)}</span></p><h1>${esc(p.nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
 <p>${MENSAJE}</p><h2>Qué se podría personalizar</h2><ul class="datos">${p.zonas.map((z) => `<li>${ZONAS[z]}</li>`).join("")}</ul>
 <p class="acciones"><button type="button" class="boton consultar" data-consulta="${p.id}">${e.accion}</button><a class="enlace" href="${wa(`Hola CustomBrand, quiero consultar por: ${p.nombre} [${e.rotulo.toUpperCase()}].`)}">Preguntar por WhatsApp</a></p><p class="aviso" role="status"></p>
 ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enlaces">${enColeccion.map((x) => `<a class="chip" href="${u(`colecciones/${x.slug}/`)}">${x.nombre}</a>`).join("")}</p>` : ""}</div></div>`,
@@ -209,21 +226,22 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
       titulo: `${nombre}${/personalizad/.test(nombre) || esChico(p) ? "" : " con tu logo"} | CustomBrand`,
       desc: `${p.corto} Personalizada con tu logo por mayor, mínimo habitual de ${N.minimo} unidades. Envíos a todo el país.`.replace("Personalizada", /^(Camper(a)|Remera|Gorra)/.test(p.nombre) ? "Personalizada" : "Personalizado"),
       foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina",
-      cuerpo: `<div class="ancho ficha" data-prenda="${p.id}"${p.probador ? ` data-modelo="${p.probador}"` : ""}>
-<div class="galeria"><figure class="principal">${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>
-<div class="detalles" aria-hidden="true"><span>${img(portada(p), "")}</span><span>${img(portada(p), "")}</span></div>
-<p class="minimo">Imagen conceptual en un solo color. El producto final puede variar.</p></div>
-<div class="detalle"><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
-${p.probador ? `<div class="nombre"><label for="equipo">Miralo con el nombre de tu equipo</label><input id="equipo" maxlength="14" placeholder="Tu equipo" autocomplete="off" spellcheck="false"></div>` : ""}<form class="armado" data-nombre="${esc(nombre)}">
-${cols.length ? `<fieldset><legend>Color: <output name="elegido">${cols[0].color}</output></legend><div class="colores">${cols.map((x, i) => `<label class="color" title="${x.color}"><input type="radio" name="color" value="${x.color}"${i ? "" : " checked"}><i style="background:${fondo(x.color)}"></i><span class="oculto">${x.color}</span></label>`).join("")}</div></fieldset>` : '<input type="hidden" name="color" value="A definir">'}
+      cuerpo: `<div class="ancho ficha" data-prenda="${p.id}">
+<div class="galeria"><figure class="principal"${p.probador ? ` data-estampa="${ESTAMPA[p.probador].join(" ")}"` : ""}>${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>
+<p class="leyenda" aria-live="polite">Imagen conceptual${enColor(p)}. El producto final puede variar.</p>${p.nota ? `<p class="minimo">${esc(p.nota)}</p>` : ""}
+${VISTAS[p.id] ? `<div class="vistas">${VISTAS[p.id].map(([n, t]) => `<figure>${img(n, `Imagen conceptual: ${nombre}, ${t.toLowerCase()}`)}<figcaption>${t}</figcaption></figure>`).join("")}</div>` : ""}</div>
+<div class="detalle"><p class="ficha-corta"><span class="rotulo disponible">Disponible</span><span>Mínimo habitual: ${N.minimo} por modelo</span></p><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
+${p.probador ? `<div class="nombre"><label for="equipo">Miralo con el nombre de tu equipo (opcional)</label><input id="equipo" maxlength="14" placeholder="Los Halcones" autocomplete="off" spellcheck="false" aria-describedby="ayuda-equipo"><p class="minimo" id="ayuda-equipo">Aparece sobre la prenda, en el color que elijas. Es una vista aproximada.</p></div>` : ""}<form class="armado" data-nombre="${esc(nombre)}" novalidate>
+${cols.length ? `<fieldset><legend>Color: <output name="elegido">${cols[0].color}</output></legend><div class="colores">${cols.map((x, i) => `<label class="color" title="${x.color}"><input type="radio" name="color" value="${x.color}" data-imagen="${x.n || ""}"${i ? "" : " checked"}><i style="background:${fondo(x.color)}"></i><span class="oculto">${x.color}</span></label>`).join("")}</div></fieldset>` : '<input type="hidden" name="color" value="A definir">'}
 <fieldset><legend>Técnica</legend><div class="chips">${["No sé, recomendame", ...tecnicas].map((t, i) => `<label class="chip"><input type="radio" name="tec" value="${t}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</div></fieldset>
 <fieldset><legend>Dónde va el logo</legend><div class="chips">${fx.zonas.map((z, i) => `<label class="chip"><input type="checkbox" name="zona" value="${ZONAS[z]}"${i ? "" : " checked"}><span>${ZONAS[z]}</span></label>`).join("")}</div></fieldset>
 <fieldset><legend>Cantidad por talle</legend><div class="talles">${talles.map((t) => `<label>${t}<input type="number" name="talle" data-talle="${t}" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label>`).join("")}</div>
 <p class="todavia">¿Todavía no sabés los talles? Poné el total.</p><div class="total"><div class="chips">${[25, 50, 100].map((n) => `<button type="button" class="chip" data-total="${n}">${n}</button>`).join("")}</div><label>Total<input type="number" name="total" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
 <p class="minimo">El mínimo habitual es de ${N.minimo} unidades por modelo. Podés mezclar talles y colores.</p></fieldset>
-<button class="boton principal-cta" type="submit">Agregar al pedido</button>
-<p class="aviso" role="status"></p></form>
-<p class="otras">${p.probador ? `<a class="enlace" href="${u("probador/")}?prenda=${p.probador}">Subir mi logo</a>` : ""}<a class="enlace" href="${wa(`Hola CustomBrand, quiero consultar por: ${nombre}.`)}">Consultar por WhatsApp</a></p>
+<section class="eleccion" aria-labelledby="t-eleccion" hidden><h2 id="t-eleccion">Tu elección</h2><dl></dl></section>
+<div class="acciones-ficha"><button class="boton" type="submit">Agregar al presupuesto</button><a class="boton claro" id="wa-ficha" href="${wa(`Hola CustomBrand, quiero consultar por: ${nombre}.`)}" target="_blank" rel="noopener">Consultar esto por WhatsApp</a></div>
+<p class="aviso" role="status"></p><p class="minimo">Es un pedido de presupuesto: no comprás ni pagás nada en el sitio.</p></form>
+${p.probador ? `<p class="otras"><a class="enlace" href="${u("probador/")}?prenda=${p.probador}">Probar mi logo en esta prenda</a></p>` : ""}
 <h2>Características</h2><ul class="datos">${p.datos.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
 <dl class="condiciones"><div><dt>Producción</dt><dd>Hasta 20 días hábiles</dd></div><div><dt>Envío</dt><dd>A todo el país, o retiro en Buenos Aires con cita</dd></div><div><dt>Pago</dt><dd>Transferencia o Mercado Pago</dd></div><div><dt>Logo</dt><dd><a href="${u("tecnicas-de-estampado/")}">Ver técnicas</a></dd></div></dl></div></div>
 <section class="ancho bloque"><h2>Tabla de medidas</h2><p>Te enviamos la tabla de medidas de esta prenda cuando nos escribís.</p>${enColeccion.length ? `<p class="chips-enlaces">Aparece en: ${enColeccion.map((x) => `<a class="chip" href="${u(`colecciones/${x.slug}/`)}">${x.nombre}</a>`).join("")}</p>` : ""}</section>
@@ -232,32 +250,35 @@ ${cols.length ? `<fieldset><legend>Color: <output name="elegido">${cols[0].color
   }
 
   /* Rubros */
+  const FOTO_RUBRO = { "camperas-para-clubes": "col-tercer-tiempo", "ropa-para-colegios": "col-la-lista", "indumentaria-para-empresas": "col-primer-dia" };
   for (const r of RUBROS) pagina(r.slug + "/", {
-    titulo: r.titulo, desc: r.desc, foto: r.portada, camino: [[r.nav]],
-    cuerpo: `<div class="ancho rubro-tapa s-${r.slug}"><div><h1>${r.h1}</h1><p>${esc(r.intro)}</p><p class="acciones"><a class="boton" href="#prendas">Ver prendas</a><a class="enlace" href="${wa(`Hola CustomBrand, busco indumentaria para: ${r.nav.toLowerCase()}.`)}">Consultar por WhatsApp</a></p></div><div class="kit">${img({ "camperas-para-clubes": "col-tercer-tiempo", "ropa-para-colegios": "col-la-lista", "indumentaria-para-empresas": "col-primer-dia" }[r.slug], "Imagen conceptual", { prioridad: true })}</div></div>
+    titulo: r.titulo, desc: r.desc, foto: FOTO_RUBRO[r.slug], camino: [[r.nav]],
+    cuerpo: `<div class="ancho rubro-tapa s-${r.slug}"><div><h1>${r.h1}</h1><p>${esc(r.intro)}</p><p class="acciones"><a class="boton" href="#prendas">Ver prendas</a><a class="enlace" href="${wa(`Hola CustomBrand, busco indumentaria para: ${r.nav.toLowerCase()}.`)}">Consultar por WhatsApp</a></p></div><div class="kit">${img(FOTO_RUBRO[r.slug], `Imagen conceptual para ${r.nav.toLowerCase()}`, { prioridad: true })}</div></div>
 <section class="guia"><div class="ancho guia-grilla">${r.puntos.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}</div></section>
-<section class="ancho bloque" id="prendas"><h2>Prendas para ${r.nav.toLowerCase()}</h2>${grilla(r.prendas.map(porId))}</section>
+<section class="ancho bloque" id="prendas"><h2>Prendas para ${r.nav.toLowerCase()}</h2>${grilla(r.prendas.map(porId))}<p class="chips-enlaces">Ver toda la categoría: ${[...new Set(r.prendas.map((x) => porId(x).cat))].map((i) => `<a class="chip" href="${u(CATS[i].slug + "/")}">${CATS[i].nav}</a>`).join("")}</p></section>
 <section class="ancho bloque"><h2>Preguntas antes de pedir</h2>${preguntas(PREGUNTAS.slice(0, 5))}</section>${cierre}`,
   });
 
   /* Colecciones */
+  const cuantas = (c) => { const d = c.ids.filter((x) => !ID_BP[x]?.estado).length, i = c.ids.length - d; return `${d ? `${d} ${d === 1 ? "disponible" : "disponibles"} y ` : ""}${i} ideas`; };
   pagina("colecciones/", {
     titulo: "Colecciones concepto para grupos | CustomBrand", camino: [["Colecciones"]], indexar: false,
     desc: "Ocho ideas de colección para colegios, clubes, empresas y eventos, para pedir algo parecido con los colores de tu grupo.",
     cuerpo: `<div class="ancho"><header class="titular"><h1>Colecciones</h1><p>Son conceptos para inspirarte, no stock. Las prendas disponibles se pueden pedir hoy con tu logo.</p></header>
-<div class="colec-todas">${COLECCIONES.map((c) => `<article class="colec-item l-${c.layout}"><a href="${u(`colecciones/${c.slug}/`)}">${arte(c)}<span class="colec-texto"><h2>${c.nombre}</h2><span class="bajada">${esc(c.bajada)}</span><span class="para">${c.para}</span></span></a></article>`).join("")}</div></div>${cierre}`,
+<div class="colec-todas">${COLECCIONES.map((c) => `<article class="colec-item l-${c.layout}"><a href="${u(`colecciones/${c.slug}/`)}">${arte(c)}<span class="colec-texto"><h2>${c.nombre}</h2><span class="bajada">${esc(c.bajada)}</span><span class="para">${c.para}</span><span class="cuantas">${cuantas(c)}</span></span></a></article>`).join("")}</div></div>${cierre}`,
   });
   COLECCIONES.forEach((c, i) => {
     const items = c.ids.map((x) => { if (!ID_BP[x]) throw new Error("Producto inexistente en colección: " + x); return ID_BP[x]; });
     const disp = items.filter((p) => !p.estado), ideas = items.filter((p) => p.estado), sig = COLECCIONES[(i + 1) % COLECCIONES.length];
     pagina(`colecciones/${c.slug}/`, {
-      titulo: `${c.nombre}: colección concepto | CustomBrand`, camino: [["Colecciones", "colecciones/"], [c.nombre]], indexar: false,
-      desc: `${c.bajada} Colección concepto de CustomBrand para ${c.para.toLowerCase()}.`.padEnd(70, "."),
+      titulo: `${c.nombre}: colección concepto | CustomBrand`, camino: [["Colecciones", "colecciones/"], [c.nombre]], indexar: false, foto: fs.existsSync(path.join(RAIZ, `public/assets/campana/col-${c.slug}.jpg`)) ? `col-${c.slug}` : undefined,
+      desc: `${c.bajada} Colección concepto para ${c.para.toLowerCase()}, con prendas para pedir e ideas para consultar.`,
       cuerpo: `<article class="coleccion"><div class="coleccion-tapa">${arte(c, { prioridad: true })}<div class="ancho"><h1>${c.nombre}</h1><p class="bajada">${esc(c.bajada)}</p></div></div>
-<div class="ancho coleccion-historia"><div><p>${esc(c.historia)}</p><p class="para">Para: ${c.para.toLowerCase()}.</p></div><div><p><b>Esta colección es un concepto.</b> Las prendas disponibles se pueden pedir hoy con tu logo.</p><p>${esc(c.grafica)}</p></div></div>
-${disp.length ? `<section class="ancho bloque"><h2>Disponibles para pedir hoy</h2>${grilla(disp)}</section>` : ""}
-<section class="ancho bloque"><h2>Ideas para consultar</h2>${grilla(ideas)}</section></article>
-<section class="pano"><div class="ancho"><h2>Hacela con los colores de tu grupo</h2><p class="acciones"><a class="boton" href="${u("pedido/")}?coleccion=${encodeURIComponent(c.nombre)}">Pedir presupuesto</a><a class="enlace" href="${u(`colecciones/${sig.slug}/`)}">Siguiente: ${sig.nombre}</a></p></div></section>`,
+<div class="ancho coleccion-historia"><p class="historia">${esc(c.historia)}</p><dl class="condiciones"><div><dt>Para</dt><dd>${c.para}</dd></div><div><dt>La gráfica</dt><dd>${esc(c.grafica)}</dd></div><div><dt>Estado</dt><dd>Es un concepto. Las prendas disponibles se pueden pedir hoy con tu logo.</dd></div></dl></div>
+<section class="ancho bloque"><h2>Disponibles para pedir</h2>${disp.length ? "" : `<p class="previa">Prendas disponibles para llevar esta idea a tu grupo, con tu logo.</p>`}${grilla(disp.length ? disp : c.base.map(porId))}</section>
+<section class="ancho bloque"><h2>Ideas para consultar</h2><p class="previa">Todavía no están confirmadas. ${MENSAJE}</p>${grilla(conFotoAntes(ideas))}</section></article>
+<section class="pano"><div class="ancho"><h2>${c.cta}</h2><p class="acciones"><a class="boton" href="${u("pedido/")}?coleccion=${encodeURIComponent(c.nombre)}">Pedir presupuesto</a><a class="enlace" href="${wa(`Hola CustomBrand, me interesa la colección ${c.nombre} (concepto) para mi grupo.`)}">Consultar por WhatsApp</a></p></div></section>
+<nav class="otra-coleccion" aria-label="Otras colecciones"><a href="${u(`colecciones/${sig.slug}/`)}"><span class="ancho"><span>Siguiente colección</span><b>${sig.nombre}</b><span>${esc(sig.bajada)}</span></span></a><p class="ancho"><a class="enlace" href="${u("colecciones/")}">Ver las ${COLECCIONES.length} colecciones</a></p></nav>`,
     });
   });
 
@@ -295,22 +316,22 @@ ${TECNICAS.map(([t, d]) => `<section><h2>${t}</h2><p>${d}</p></section>`).join("
 
   /* Pedido y probador */
   pagina("pedido/", {
-    titulo: "Pedí tu presupuesto | CustomBrand", desc: "Revisá lo que elegiste y pedí el presupuesto por WhatsApp.", camino: [["Mi pedido"]], indexar: false,
-    cuerpo: `<div class="ancho pedido-pagina"><header class="titular"><h1>Pedí tu presupuesto</h1><p>Tres pasos cortos. No cobramos nada acá: armás el mensaje y lo mandás por WhatsApp.</p></header>
+    titulo: "Pedí tu presupuesto | CustomBrand", desc: "Revisá lo que elegiste y pedí el presupuesto por WhatsApp.", camino: [["Pedir presupuesto"]], indexar: false,
+    cuerpo: `<div class="ancho pedido-pagina"><header class="titular"><h1>Pedí tu presupuesto</h1><p>Tres pasos cortos. No es una compra: armás el mensaje, lo mandás por WhatsApp y te respondemos con el presupuesto.</p></header>
 <noscript><p>Para armar la lista hace falta JavaScript. También podés <a href="${wa("Hola CustomBrand, quiero un presupuesto.")}">pedir el presupuesto por WhatsApp</a>.</p></noscript>
-<form class="pedido datos-pedido" hidden>
+<form class="pedido datos-pedido" novalidate hidden>
 <section><h2>1. Qué quieren hacer</h2><div class="lineas"></div><p class="pedido-vacio" hidden>Todavía no agregaste nada. <a href="${u("productos/")}">Mirá los productos</a> o contanos tu idea.</p><p class="resumen" aria-live="polite"></p>
-<label class="campo">Contanos la idea (opcional)<textarea name="idea" rows="3" placeholder="Todavía no sé qué quiero. Somos…"></textarea></label></section>
-<section><h2>2. Para quién</h2><div class="dos-campos"><label class="campo">Nombre<input name="nombre" autocomplete="name"></label><label class="campo">Para qué es<select name="uso"><option value="">Elegí una opción</option><option>Empresa</option><option>Club o equipo</option><option>Colegio o curso</option><option>Evento</option><option>Otro</option></select></label><label class="campo">Empresa, club o colegio (opcional)<input name="organizacion" autocomplete="organization"></label><label class="campo">Fecha en que lo necesitan (opcional)<input name="fecha" type="date"></label></div>
+<label class="campo"><span>Contanos la idea <span class="ayuda">(si no agregaste productos, es obligatorio)</span></span><textarea name="idea" rows="3" aria-describedby="error-idea" placeholder="Somos 30, para un torneo en marzo…"></textarea></label><p class="error-campo" id="error-idea"></p></section>
+<section><h2>2. Para quién</h2><div class="dos-campos"><div><label class="campo"><span>Nombre <span class="ayuda">(obligatorio)</span></span><input name="nombre" autocomplete="name" required aria-describedby="error-nombre"></label><p class="error-campo" id="error-nombre"></p></div><label class="campo">Para qué es (opcional)<select name="uso"><option value="">Elegí una opción</option><option>Empresa</option><option>Club o equipo</option><option>Colegio o curso</option><option>Evento</option><option>Otro</option></select></label><label class="campo">Empresa, club o colegio (opcional)<input name="organizacion" autocomplete="organization"></label><label class="campo">Fecha en que lo necesitan (opcional)<input name="fecha" type="date"></label></div>
 <label class="campo">Comentarios (opcional)<textarea name="notas" rows="3" placeholder="Dónde va el logo, colores…"></textarea></label></section>
 <section class="revisar"><h2>3. Revisar y enviar</h2><pre id="vista" tabindex="0" aria-label="Mensaje que se va a enviar"></pre>
-<p class="acciones"><a class="boton" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" class="enlace" id="copiar">Copiar el pedido</button><a class="enlace" id="mail">Enviar por mail</a></p>
+<p class="acciones"><a class="boton" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" class="enlace" id="copiar">Copiar el mensaje</button><a class="enlace" id="mail">Enviar por mail</a></p>
 <p class="aviso" role="status"></p><p class="minimo">Cuando se abra WhatsApp, adjuntá tu logo en el chat. El mensaje se envía solo si tocás Enviar.</p></section></form></div>`,
   });
   pagina("probador/", {
     titulo: "Probá tu logo en camperas y buzos | CustomBrand", camino: [["Probar mi logo"]],
     desc: "Subí tu logo y mirá cómo queda en camperas, rompevientos y buzos de distintos colores. La imagen no sale de tu dispositivo.",
-    scripts: ["probador.js"],
+    scripts: ["probador-datos.js", "probador.js"],
     cuerpo: `<div class="ancho"><header class="titular"><h1>Probá tu logo en la prenda</h1><p>Subilo, movelo y descargá la imagen para mostrarla. Es una vista aproximada: el diseño final lo confirmamos con vos.</p></header>
 <div class="probador"><div class="escenario"><div id="garment"><img id="garmentImg" alt=""><button type="button" id="print" aria-label="Logo. Movelo con las flechas del teclado o arrastrándolo"><img id="printImg" alt="" draggable="false"></button></div><p id="stageNote"></p></div>
 <div class="controles"><label class="boton subir">Subir mi logo<input id="file" type="file" accept="image/*" class="oculto"></label><p id="fileHint" class="minimo" role="status">Tu archivo no sale de tu dispositivo.</p><button type="button" class="enlace" id="reset" hidden>Quitar mi logo</button>
@@ -332,6 +353,6 @@ fs.rmSync(SALIDA, { recursive: true, force: true });
 // Las fotos del sitio anterior quedan en public/ pero ya no se copian al sitio armado
 fs.cpSync(path.join(RAIZ, "public"), SALIDA, { recursive: true, filter: (f) => !/assets[\\/](fotos|recortes|prendas)$/.test(f) });
 fs.writeFileSync(path.join(SALIDA, "assets/prendas.js"), `window.EXTRAS=${JSON.stringify(Object.fromEntries(extras.map((p) => [p.id, { nombre: p.nombre, url: `${CATS[p.cat].slug}/${p.slug}/`, rotulo: ESTADOS[p.estado].rotulo }])))};window.EMAIL="${N.email}";window.PRENDAS=${JSON.stringify(Object.fromEntries(PRENDAS.map((p) => [p.id, {
-  nombre: nombreLargo(p), url: `${CATS[p.cat].slug}/${p.slug}/`, foto: portada(p), probador: p.probador, colores: Object.fromEntries(coloresDe(p).map((x) => [x.color, x.n])),
+  nombre: nombreLargo(p), url: `${CATS[p.cat].slug}/${p.slug}/`, foto: portada(p), base: coloresDe(p)[0]?.color, probador: p.probador, colores: Object.fromEntries(coloresDe(p).map((x) => [x.color, x.n])),
 }])))};window.WHATSAPP="${N.whatsapp}";window.MINIMO=${N.minimo};\n`);
 console.log(armarSitio(), "páginas para Google");
