@@ -230,6 +230,5 @@ export const PREGUNTAS = [
   ["¿Cuánto demora la entrega?", "Hasta 20 días hábiles, según la cantidad y el tipo de pedido. Si es urgente, consultanos y vemos cómo priorizarlo."],
   ["¿Qué talles tienen?", "Talles infantiles y de adulto. Te enviamos la tabla de medidas de la prenda que elijas."],
   ["¿Qué formas de pago aceptan?", "Transferencia bancaria y Mercado Pago. En pedidos grandes se puede coordinar una seña y el saldo contra entrega."],
-  ["¿Las fotos son de productos reales?", "No. Son imágenes conceptuales hechas con inteligencia artificial, para mostrar la idea de cada prenda. El producto final puede variar, y antes de producir confirmamos con vos los detalles."],
   ["¿Hacen envíos?", "Sí, a todo el país, por el transporte o correo que elijas. También podés retirar en Buenos Aires con cita previa."],
 ];
