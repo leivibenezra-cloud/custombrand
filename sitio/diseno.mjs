@@ -42,7 +42,7 @@ const MOSAICO = [
   ["m-nico", "Gorras", "gorras-y-pilusos-personalizados/"], ["p-k-sherpa", "Chicos", "camperas-para-chicos/"], ["m-mei", "Deportiva", "ropa-deportiva-personalizada/", "Idea"],
 ];
 
-export function inicio({ u, N, CATS, RUBROS, TECNICAS, porId, tarjeta, img, ruta, wa, esc }) {
+export function inicio({ u, N, CATS, RUBROS, TECNICAS, porId, tarjeta, extras, img, ruta, wa, esc }) {
   const dos = ["tercer-tiempo", "viento-sur"].map((s) => COLECCIONES.find((c) => c.slug === s));
   const taller = [["det-union", "Unión de dos colores"], ["det-capucha", "Capucha y costuras"], ["det-sherpa", "Interior de sherpa"]];
   return `<section class="tapa" aria-labelledby="t-tapa">
@@ -61,6 +61,10 @@ export function inicio({ u, N, CATS, RUBROS, TECNICAS, porId, tarjeta, img, ruta
 <ul>${MOSAICO.map(([f, t, r, nota]) => `<li><a href="${u(r)}">${img(f, "")}<span>${t}${nota ? ` <small>${nota}</small>` : ""}</span></a></li>`).join("")}</ul></section>
 
 `.trimEnd() + `
+
+<section class="mundo" aria-labelledby="t-deporte"><img src="/assets/campana/vestuario.jpg" width="1536" height="864" alt="Imagen conceptual: vestuario con camisetas de fútbol, básquet, vóley, rugby, running y hockey" loading="lazy">
+<div class="ancho mundo-texto"><h2 id="t-deporte">Cada deporte, sus colores</h2><p>Fútbol, básquet, vóley, rugby, hockey y running. Son ideas: te confirmamos qué se puede hacer.</p><a class="boton" href="${u("ropa-deportiva-personalizada/")}">Ver las camisetas</a></div>
+<div class="ancho deporte-lista"><ul class="grilla cuatro">${["DE01", "DE06", "DE09", "DE10", "DE11"].map((id) => tarjeta(extras.find((p) => p.id === id))).join("")}</ul></div></section>
 
 <section class="mundo" aria-labelledby="t-mundo"><img src="/assets/campana/mesa-merch.jpg" width="1536" height="864" alt="Imagen conceptual: buzo, remera, gorras, mochila, bufanda, medias, taza, botella, cuaderno y bolsa sobre fondo amarillo" loading="lazy">
 <div class="ancho mundo-texto"><h2 id="t-mundo">Mucho más que ropa</h2><p>Bolsos, gorras, medias, botellas, cuadernos y kits. Muchas son ideas: te confirmamos qué se puede hacer.</p><a class="boton" href="${u("productos/")}?estado=concepto">Ver las ideas</a></div></section>

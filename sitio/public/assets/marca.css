@@ -430,3 +430,4 @@ th, td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--gris-linea); 
 @keyframes entrar { from { opacity: .25; transform: translateY(24px); } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.deporte-lista { padding-top: 48px; }

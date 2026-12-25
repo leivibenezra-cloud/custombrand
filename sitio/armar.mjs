@@ -39,6 +39,8 @@ for (const p of PRENDAS) {
   const de = p.fotos.find((x) => x.n === PORTADA[p.id]) || p.fotos[0];
   p.fotos = [de, ...p.fotos.filter((x) => x !== de)].map((x) => ({ ...x, n: portada(p) }));
 }
+// Las ideas muestran foto solo si existe p-<id>.jpg
+const fotoIdea = (p) => { const n = `p-${p.id.toLowerCase()}`; return fs.existsSync(new URL(`./public${ruta(n)}`, import.meta.url)) ? n : null; };
 const alt = (p) => `Imagen conceptual: ${nombreLargo(p)}`;
 
 /* ---------- Catálogo completo: disponibles + por confirmar + conceptos ---------- */
@@ -78,7 +80,7 @@ function armarSitio() {
   const tarjeta = (p, nivel = "h3") => {
     const c = CATS[p.cat];
     if (p.estado) return `<li class="tarjeta idea ${p.estado}" data-cat="${c.slug}" data-estado="${p.estado}" data-txt="${esc(`${p.nombre} ${c.nav} ${p.texto}`.toLowerCase())}" data-fotos="{}">
-<a href="${urlPrenda(p)}"><span class="foto sin-foto" aria-hidden="true">${esc(c.nav)}</span><span class="rotulo">${ESTADOS[p.estado].rotulo}</span><${nivel}>${esc(p.nombre)}</${nivel}></a>
+<a href="${urlPrenda(p)}">${fotoIdea(p) ? `<span class="foto">${img(fotoIdea(p), `Imagen conceptual: ${p.nombre}`)}</span>` : `<span class="foto sin-foto" aria-hidden="true">${esc(c.nav)}</span>`}<span class="rotulo">${ESTADOS[p.estado].rotulo}</span><${nivel}>${esc(p.nombre)}</${nivel}></a>
 <p>${esc(p.texto)}</p></li>`;
     const fotos = Object.fromEntries(coloresDe(p).flatMap((x) => partes(x.color).map((t, i) => [t, x.n, i])).sort((a, b) => b[2] - a[2]));
     return `<li class="tarjeta" data-cat="${c.slug}" data-estado="disponible" data-txt="${esc(`${nombreLargo(p)} ${c.nav} ${p.corto}`.toLowerCase())}" data-fotos="${esc(JSON.stringify(fotos))}">
@@ -92,7 +94,7 @@ function armarSitio() {
   const preguntas = (lista) => `<div class="preguntas">${lista.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`;
   const cierre = `<section class="pano"><div class="ancho"><h2>Contanos qué necesitás</h2><p>Armá la lista con prendas, colores y talles, o escribinos y la armamos juntos.</p><p class="acciones"><a class="boton" href="${u("pedido/")}">Pedir presupuesto</a><a class="enlace" href="${wa("Hola CustomBrand, quiero hacer una consulta.")}">Escribir por WhatsApp</a></p></div></section>`;
 
-  const ctx = { urlPrenda, portada, nombreLargo, u, img, ruta, wa, grilla, tarjeta, porId, preguntas, cierre, esc, fondo, N, CATS, PRENDAS, RUBROS, TECNICAS, PASOS, PREGUNTAS };
+  const ctx = { extras, urlPrenda, portada, nombreLargo, u, img, ruta, wa, grilla, tarjeta, porId, preguntas, cierre, esc, fondo, N, CATS, PRENDAS, RUBROS, TECNICAS, PASOS, PREGUNTAS };
 
   function pagina(ruta, { titulo, desc, cuerpo, camino = [], clase = "", ld = [], foto, scripts = [], indexar = true }) {
     const canonica = `${N.dominio}/${ruta}`;
@@ -174,6 +176,7 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
 ${reales.length ? `${grilla(reales.slice(0, corte), "h2")}
 ${campana ? `<figure class="campana">${img(campana[0], "Imagen conceptual")}<figcaption><a class="boton" href="${u(`colecciones/${col.slug}/`)}">Ver ${col.nombre}</a></figcaption></figure>` : ""}
 ${reales.length > corte ? grilla(reales.slice(corte), "h2") : ""}` : ""}
+${c.slug === "ropa-deportiva-personalizada" ? `<figure class="campana">${img("vestuario", "Imagen conceptual: vestuario con camisetas de fútbol, básquet, vóley, rugby, running y hockey")}</figure>` : ""}
 ${ideas.length ? `<section class="ideas-bloque"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(ideas, "h3")}</section>` : ""}</div>
 ${c.guia.length ? `<section class="guia"><div class="ancho guia-grilla">${c.guia.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}<div><h2>Cómo se hace el pedido</h2><p>El mínimo habitual es de ${N.minimo} unidades por modelo y la producción lleva hasta 20 días hábiles. <a href="${u("como-comprar/")}">Ver el paso a paso</a> o comparar las <a href="${u("tecnicas-de-estampado/")}">técnicas de estampado</a>.</p></div></div></section>` : ""}
 ${cierre}`,
@@ -187,7 +190,7 @@ ${cierre}`,
     pagina(`${c.slug}/${p.slug}/`, {
       titulo: `${p.nombre} | CustomBrand`, indexar: false, camino: [[c.nav, c.slug + "/"], [p.nombre]],
       desc: `${p.nombre}: ${p.texto} ${MENSAJE}`.slice(0, 165),
-      cuerpo: `<div class="ancho ficha idea-ficha"><div class="principal sin-foto ${p.estado}" aria-hidden="true">${esc(c.nav)}</div>
+      cuerpo: `<div class="ancho ficha idea-ficha">${fotoIdea(p) ? `<div class="galeria"><figure class="principal">${img(fotoIdea(p), `Imagen conceptual: ${p.nombre}`, { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure><p class="minimo">Imagen conceptual. Colores y diseño a elección.</p></div>` : `<div class="principal sin-foto ${p.estado}" aria-hidden="true">${esc(c.nav)}</div>`}
 <div class="detalle"><p class="rotulo">${e.rotulo}</p><h1>${esc(p.nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
 <p>${MENSAJE}</p><h2>Qué se podría personalizar</h2><ul class="datos">${p.zonas.map((z) => `<li>${ZONAS[z]}</li>`).join("")}</ul>
 <p class="acciones"><button type="button" class="boton consultar" data-consulta="${p.id}">${e.accion}</button><a class="enlace" href="${wa(`Hola CustomBrand, quiero consultar por: ${p.nombre} [${e.rotulo.toUpperCase()}].`)}">Preguntar por WhatsApp</a></p><p class="aviso" role="status"></p>
