@@ -190,7 +190,7 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
   /* Categorías */
   CATS.forEach((c, i) => {
     const reales = PRENDAS.filter((p) => p.cat === i), ideas = extras.filter((p) => p.cat === i);
-    const campana = { 0: ["col-viento-sur", "viento-sur"], 1: ["paraguas", "", "Tres amigos con buzos canguro celestes iguales, riéndose bajo un paraguas"], 2: ["col-prueba-de-sonido", "prueba-de-sonido"], 3: ["accesorios", "esquina"] }[i];
+    const campana = { 0: ["colectivo", "", "Un hombre y una mujer con camperas bomber azul marino en un colectivo vacío"], 1: ["mate", "", "Dos amigas con buzos verdes iguales tomando mate en la playa"], 2: ["camioneta", "", "Un hombre y una mujer con remeras mostaza y gorras negras junto a una camioneta blanca"], 3: ["accesorios", "esquina"] }[i];
     const corte = reales.length > 4 ? 4 : reales.length;
     const col = campana && COLECCIONES.find((x) => x.slug === campana[1]);
     pagina(c.slug + "/", {
@@ -256,7 +256,7 @@ ${p.probador ? `<p class="otras"><a class="enlace" href="${u("probador/")}?prend
   }
 
   /* Rubros */
-  const FOTO_RUBRO = { "camperas-para-clubes": "gol", "ropa-para-colegios": "col-la-lista", "indumentaria-para-empresas": "cafe" };
+  const FOTO_RUBRO = { "camperas-para-clubes": "gol", "ropa-para-colegios": "paraguas", "indumentaria-para-empresas": "cafe" };
   for (const r of RUBROS) pagina(r.slug + "/", {
     titulo: r.titulo, desc: r.desc, foto: FOTO_RUBRO[r.slug], camino: [[r.nav]],
     cuerpo: `<div class="ancho rubro-tapa s-${r.slug}"><div><h1>${r.h1}</h1><p>${esc(r.intro)}</p><p class="acciones"><a class="boton" href="#prendas">Ver prendas</a><a class="enlace" href="${wa(`Hola CustomBrand, busco indumentaria para: ${r.nav.toLowerCase()}.`)}">Consultar por WhatsApp</a></p></div><div class="kit">${img(FOTO_RUBRO[r.slug], `Prendas para ${r.nav.toLowerCase()}`, { prioridad: true })}</div></div>
