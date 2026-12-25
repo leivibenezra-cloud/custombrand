@@ -66,6 +66,9 @@ export function inicio({ u, N, CATS, RUBROS, TECNICAS, porId, grilla, preguntas,
 
 `.trimEnd() + `
 
+<section class="mundo" aria-labelledby="t-buzos"><img src="/assets/campana/mate.jpg" width="1536" height="864" alt="Dos amigas con buzos verdes iguales tomando mate y riéndose en la playa" loading="lazy">
+<div class="ancho mundo-texto"><h2 id="t-buzos">El mismo buzo para todos</h2><p>Canguro o cuello redondo, con el logo de tu grupo.</p><a class="boton" href="${u("buzos-personalizados/")}">Ver los buzos</a></div></section>
+
 <section class="mundo" aria-labelledby="t-deporte"><img src="/assets/campana/futbol.jpg" width="1536" height="864" alt="Equipo de fútbol abrazado en ronda, visto desde arriba, con camisetas a rayas rojas y blancas" loading="lazy">
 <div class="ancho mundo-texto"><h2 id="t-deporte">Cada deporte, sus colores</h2><p>Fútbol, básquet, vóley, rugby, hockey y running. Son ideas: te confirmamos qué se puede hacer.</p><a class="boton" href="${u("ropa-deportiva-personalizada/")}">Ver las camisetas</a></div>
 <div class="ancho deporte-lista">${grilla(["DE01", "DE06", "DE09", "DE10", "DE11"].map((id) => extras.find((p) => p.id === id)))}</div></section>
