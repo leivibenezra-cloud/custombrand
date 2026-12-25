@@ -18,12 +18,14 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.co
 
 /* ---------- Pedido guardado en este navegador ---------- */
 // Cada línea: { id, color, talle, n }
-// Aparte: cómo se quiere cada modelo (técnica y lugar) y las ideas a consultar.
+// Aparte: cómo se quiere cada modelo en cada color (técnica, lugar y nombre) y las ideas a consultar.
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
 const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let lineas = leer("cb-pedido", []).filter((l) => PRENDAS[l.id] && l.n > 0);
 let consultas = leer("cb-consultas", []).filter((id) => EXTRAS[id]);
 const prefs = leer("cb-prefs", {});
+// Los pedidos guardados antes tenían una sola preferencia por modelo
+const prefDe = (id, color) => prefs[`${id}|${color}`] || prefs[id] || {};
 const totalDe = (id) => lineas.filter((l) => !id || l.id === id).reduce((a, l) => a + l.n, 0);
 const unidades = (n) => (n === 1 ? "1 unidad" : `${n} unidades`);
 const estadoMinimo = (n) => (n >= MINIMO ? "Llega al mínimo" : MINIMO - n === 1 ? "Falta 1 para el mínimo" : `Faltan ${MINIMO - n} para el mínimo`);
@@ -38,41 +40,31 @@ guardar();
 // Se escribe una vez y queda guardado en este navegador para todo el sitio.
 let equipo = "";
 try { equipo = localStorage.getItem("cb-equipo") || ""; } catch {}
-const letra = (t, ancho, max) => Math.min(max, ancho / (Math.max(3, t.length) * 0.78));
-function estampar(svg) {
-  const t = (equipo.trim() || "Tu equipo").toUpperCase(), grande = svg.classList.contains("grande");
-  $("text", svg).setAttribute("font-size", grande ? letra(t, 350, 78) : letra(t, 196, 42));
-  ($("textPath", svg) || $("text", svg)).textContent = t;
-}
-const campoEquipo = $("#equipo");
-if (campoEquipo) {
-  campoEquipo.value = equipo;
-  campoEquipo.addEventListener("input", () => { equipo = campoEquipo.value; try { localStorage.setItem("cb-equipo", equipo); } catch {} $$(".estampa").forEach(estampar); });
-  $$(".estampa").forEach(estampar);
-}
+const guardarEquipo = (v) => { equipo = v; try { localStorage.setItem("cb-equipo", v); } catch {} };
 
 /* ---------- Portada: el nombre del equipo en las seis espaldas ---------- */
 const campoTapa = $("#equipo-tapa");
 if (campoTapa) {
   const escribirEspaldas = () => {
     const t = campoTapa.value.trim();
-    for (const s of $$(".del-equipo")) { s.textContent = t; s.style.fontSize = Math.min(1.6, 17 / Math.max(1, t.length)) + "cqw"; }
+    for (const s of $$(".del-equipo")) { s.textContent = t; s.style.fontSize = Math.min(2, 17 / Math.max(1, t.length)) + "cqw"; }
   };
   campoTapa.value = equipo;
-  campoTapa.addEventListener("input", () => { equipo = campoTapa.value; try { localStorage.setItem("cb-equipo", equipo); } catch {} escribirEspaldas(); });
+  campoTapa.addEventListener("input", () => { guardarEquipo(campoTapa.value); escribirEspaldas(); });
   escribirEspaldas();
 }
 
 /* ---------- Consultar una idea ---------- */
 for (const b of $$("[data-consulta]")) {
   const id = b.dataset.consulta, aviso = $(".aviso", b.closest(".detalle"));
-  const hecho = () => { aviso.textContent = "Se agregó al pedido como consulta. "; const a = document.createElement("a"); a.href = BASE + "pedido/"; a.textContent = "Ver mi pedido"; aviso.append(a); };
+  const hecho = () => { aviso.textContent = "Se agregó a tu lista como consulta. "; const a = document.createElement("a"); a.href = BASE + "pedido/"; a.textContent = "Ver la lista"; aviso.append(a); };
   b.onclick = () => { if (!consultas.includes(id)) consultas.push(id); guardar(); hecho(); };
 }
 
 /* ---------- Filtros ---------- */
 const filtros = $(".filtros");
 if (filtros) {
+  const vieneABuscar = location.hash === "#buscar"; // aplicar() reescribe la dirección
   filtros.hidden = false;
   if (matchMedia("(max-width: 899px)").matches) $(".filtrar").open = false; // en el teléfono las prendas van primero
   const q = new URLSearchParams(location.search);
@@ -88,19 +80,26 @@ if (filtros) {
     let n = 0;
     for (const t of $$(".tarjeta", filtros.closest(".listado") || document)) {
       const fotos = JSON.parse(t.dataset.fotos), texto = limpio(t.dataset.txt), img = $("img", t);
-      const va = (!tipo || t.dataset.cat === tipo) && (!estado || t.dataset.estado === estado) && (!color || fotos[color]) && palabras.every((p) => texto.includes(p));
+      const va = (!tipo || t.dataset.cat === tipo) && (!estado || t.dataset.estado === estado) && (!color || color in fotos) && palabras.every((p) => texto.includes(p));
       t.hidden = !va;
       if (!va) continue;
       n++;
       if (!img) continue;
       img.dataset.n ??= img.getAttribute("src").match(/([\w-]+?)(?:-s)?\.jpg/)[1];
-      const foto = color ? fotos[color] : img.dataset.n;
+      const foto = (color && fotos[color]) || img.dataset.n;
+      // Si no hay imagen en ese color, se dice en vez de aparentar que la hay
+      let nota = $(".otro-color", t);
+      if (color && !fotos[color] && t.dataset.base) { if (!nota) { nota = document.createElement("p"); nota.className = "otro-color"; t.append(nota); } nota.textContent = `Imagen en ${t.dataset.base}`; }
+      else nota?.remove();
       img.srcset = `${ruta(foto, "-s")} 480w, ${ruta(foto)} 900w`;
       img.src = ruta(foto);
       t.querySelector("a").search = color ? `?color=${encodeURIComponent(color)}` : "";
     }
     const conteo = $(".conteo"); if (conteo) conteo.textContent = n === 1 ? "1 producto" : `${n} productos`;
     const vacio = $(".vacio"); if (vacio) vacio.hidden = n > 0;
+    const puestos = [f.get("q"), tipo, color, estado && estado !== "disponible"].filter(Boolean).length;
+    $(".filtrar summary").textContent = puestos ? `Filtros (${puestos})` : "Filtros";
+    const ver = $(".ver-resultados"); if (ver) ver.textContent = n === 1 ? "Ver 1 producto" : `Ver ${n} productos`;
     const url = new URLSearchParams([...f].filter(([k, v]) => v || k === "estado"));
     history.replaceState(null, "", url.size ? `?${url}` : location.pathname);
   };
@@ -108,81 +107,126 @@ if (filtros) {
   filtros.onsubmit = (e) => { e.preventDefault(); aplicar(); };
   filtros.onreset = (e) => { e.preventDefault(); filtros.q.value = ""; $$("input[type=radio]", filtros).forEach((r) => (r.checked = r.defaultChecked)); aplicar(); };
   if (location.search || filtros.estado) aplicar();
+  $(".ver-resultados").onclick = () => { $(".filtrar").open = false; $(".conteo").scrollIntoView({ block: "start" }); };
+  // El enlace "Buscar" abre los filtros y deja el cursor en el campo
+  const buscar = () => { $(".filtrar").open = true; filtros.q.focus(); filtros.q.scrollIntoView({ block: "center" }); };
+  $$('a[href$="#buscar"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); ponerMenu(false); buscar(); }));
+  if (vieneABuscar) buscar();
+}
+
+/* ---------- Ampliar la imagen ---------- */
+const marcos = $$(".galeria figure");
+if (marcos.length && window.HTMLDialogElement) {
+  const visor = document.createElement("dialog"), cerrar = document.createElement("button"), hoja = document.createElement("button"), vista = document.createElement("img");
+  visor.className = "visor"; visor.setAttribute("aria-label", "Imagen ampliada");
+  cerrar.type = hoja.type = "button"; cerrar.className = "boton claro cerrar"; cerrar.textContent = "Cerrar"; hoja.className = "hoja";
+  hoja.append(vista); visor.append(cerrar, hoja); document.body.append(visor);
+  const acercar = (si) => { visor.classList.toggle("cerca", si); hoja.setAttribute("aria-label", si ? "Alejar la imagen" : "Acercar la imagen"); if (si) hoja.scrollTo((hoja.scrollWidth - hoja.clientWidth) / 2, (hoja.scrollHeight - hoja.clientHeight) / 3); };
+  hoja.onclick = () => acercar(!visor.classList.contains("cerca"));
+  cerrar.onclick = () => visor.close();
+  for (const m of marcos) {
+    const b = document.createElement("button"), i = $("img", m);
+    b.type = "button"; b.className = "ampliar"; b.textContent = "Ampliar"; b.setAttribute("aria-label", `Ampliar: ${i.alt}`);
+    b.onclick = () => { vista.src = i.getAttribute("src"); vista.alt = i.alt; visor.showModal(); acercar(false); cerrar.focus(); };
+    m.append(b);
+  }
 }
 
 /* ---------- Ficha ---------- */
 const ficha = $(".ficha[data-prenda]");
 if (ficha) {
-  const id = ficha.dataset.prenda, form = $(".armado"), grande = $(".principal img");
-  const foto = { src: grande.getAttribute("src"), srcset: grande.getAttribute("srcset"), alt: grande.alt };
-  // Volver a la imagen del producto
-  const mostrar = () => {
-    marco.classList.remove("con-nombre"); $(".estampa", marco)?.remove();
-    grande.alt = foto.alt; grande.srcset = foto.srcset; grande.src = foto.src;
-  };
-  // Prendas con foto lisa: el nombre del equipo se ve estampado en el color elegido
-  const modelo = ficha.dataset.modelo, marco = $(".principal");
-  const conNombre = () => {
-    const nombre = new FormData(form).get("color"), c = Object.keys(COLORS).find((k) => COLORS[k].name === nombre), g = GARMENTS[`${modelo}-${c}`];
-    if (!g || !equipo.trim()) return false;
-    grande.removeAttribute("srcset"); grande.src = dibujo(`${modelo}-${c}`); grande.alt = `Dibujo de ${form.dataset.nombre} en ${nombre.toLowerCase()} con el nombre ${equipo}`;
-    marco.classList.add("con-nombre");
+  const id = ficha.dataset.prenda, form = $(".armado"), grande = $(".principal img"), marco = $(".principal"), leyenda = $(".leyenda");
+  const nombre = form.dataset.nombre, base = PRENDAS[id].base, radios = $$("[name=color]", form).filter((r) => r.type === "radio");
+  const campoEquipo = $("#equipo"), campos = $$("[name=talle], [name=total]", form);
+  const valor = (i) => Math.min(9999, Math.max(0, Math.floor(+i.value || 0)));
+  const colorElegido = () => new FormData(form).get("color");
+
+  // El nombre del equipo, sobre la imagen que se está viendo
+  const estampar = () => {
     let s = $(".estampa", marco);
+    if (!equipo.trim()) return s?.remove();
     if (!s) { marco.insertAdjacentHTML("beforeend", '<svg class="estampa" viewBox="0 0 200 50" aria-hidden="true"><text x="100" y="36"></text></svg>'); s = $(".estampa", marco); }
-    s.classList.toggle("oscura", c === "crudo");
-    // La foto entra completa en un cuadrado: se calcula dónde cae el pecho
-    const lado = Math.max(g.w, g.h) / 0.92, x = (g.x * g.w + (lado - g.w) / 2) / lado, y = (g.y * g.h + (lado - g.h) / 2) / lado;
-    s.style.left = x * 100 + "%"; s.style.top = y * 100 + "%"; estampar(s);
-    return true;
+    const [x, y, w] = marco.dataset.estampa.split(" "), t = equipo.trim().toUpperCase();
+    s.style.cssText = `left:${x}%;top:${y}%;width:${w}%`;
+    s.classList.toggle("oscura", /^(Crudo|Blanco|Gris|Verde)$/.test(marco.dataset.visto));
+    $("text", s).textContent = t; $("text", s).setAttribute("font-size", Math.min(42, 196 / (Math.max(3, t.length) * 0.78)));
   };
-  if (modelo) campoEquipo.addEventListener("input", () => { if (!conNombre()) mostrar(); });
-  const elegir = (color) => {
-    const r = $$("[name=color]", form).find((x) => x.value === color);
-    if (!r) return;
-    r.checked = true;
-    if (form.elegido) form.elegido.value = color;
+
+  // La imagen siempre dice de qué color es. Si no hay una del color elegido, se avisa.
+  const mostrar = () => {
+    const color = colorElegido(), r = radios.find((x) => x.checked), foto = r?.dataset.imagen || PRENDAS[id].foto;
+    if (r) {
+      const hay = Boolean(r.dataset.imagen), visto = hay ? color : base;
+      if (grande.getAttribute("src") !== ruta(foto)) { grande.srcset = `${ruta(foto, "-s")} 480w, ${ruta(foto)} 900w`; grande.src = ruta(foto); }
+      grande.alt = `Imagen conceptual: ${nombre} en ${visto.toLowerCase()}`;
+      $(".ampliar", marco)?.setAttribute("aria-label", `Ampliar: ${grande.alt}`);
+      leyenda.textContent = !hay ? `Todavía no tenemos imagen en ${color.toLowerCase()}. Esta es en ${base.toLowerCase()}.`
+        : `Imagen conceptual en ${color.toLowerCase()}${color === base ? "" : ", con color simulado"}. El producto final puede variar.`;
+      leyenda.classList.toggle("falta", !hay);
+      marco.dataset.visto = visto; form.elegido.value = color;
+    }
+    if (campoEquipo) estampar();
   };
-  $$("[name=color]", form).forEach((r) => r.type === "radio" && (r.onchange = () => { elegir(r.value); if (!(modelo && conNombre())) mostrar(); }));
+
+  /* Lo elegido: se ve en la página y es lo mismo que viaja en el mensaje */
+  const eleccion = () => {
+    const d = new FormData(form), zonas = d.getAll("zona"), color = d.get("color");
+    const cant = campos.filter(valor).map((i) => (i.dataset.talle ? `${i.dataset.talle} x ${valor(i)}` : `${valor(i)} con talles a definir`));
+    const total = campos.reduce((a, i) => a + valor(i), 0);
+    return [["Producto", nombre], ["Color", color], ["Técnica", d.get("tec") === "No sé, recomendame" ? "A recomendar" : d.get("tec")], ["Logo en", zonas.join(", ") || "A definir"],
+      ...(campoEquipo && equipo.trim() ? [["Nombre", equipo.trim()]] : []), ["Cantidad", cant.length ? `${cant.join(", ")}${cant.length > 1 ? ` (${unidades(total)})` : ""}` : "A definir"]];
+  };
+  const actualizar = () => {
+    const filas = eleccion(), dl = $(".eleccion dl");
+    dl.textContent = "";
+    for (const [k, v] of filas) { const g = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; g.append(dt, dd); dl.append(g); }
+    $(".eleccion").hidden = false;
+    $("#wa-ficha").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(["Hola CustomBrand, quiero pedir un presupuesto:", "", ...filas.map(([k, v]) => `${k}: ${v}`)].join("\n"))}`;
+    const n = totalDe(id) + campos.reduce((a, i) => a + valor(i), 0);
+    if (n) $(".minimo", $(".talles", form).parentElement).textContent = `${unidades(n)} de este modelo. ${estadoMinimo(n)}.`;
+  };
 
   // ?color=Rojo también encuentra "Rojo, blanco y gris"
   const pedido = new URLSearchParams(location.search).get("color");
   if (pedido) {
     // Entre varias, gana la que tiene ese color como principal (el primero del nombre)
     const lugar = (c) => c === pedido ? 0 : c.toLowerCase().split(/, | y /).indexOf(pedido.toLowerCase().replace("azul marino", "marino"));
-    const c = $$("[name=color]", form).map((r) => r.value).filter((v) => lugar(v) >= 0).sort((a, b) => lugar(a) - lugar(b))[0];
-    if (c) elegir(c);
+    const r = radios.filter((x) => lugar(x.value) >= 0).sort((a, b) => lugar(a.value) - lugar(b.value))[0];
+    if (r) r.checked = true;
   }
-
-  if (modelo) conNombre();
-
-  const contar = () => {
-    const n = totalDe(id) + $$("[name=talle], [name=total]", form).reduce((a, i) => a + Math.max(0, Math.floor(+i.value || 0)), 0);
-    if (n) $(".minimo", form).textContent = `${unidades(n)} de este modelo. ${estadoMinimo(n)}.`;
+  for (const r of radios) r.onchange = () => {
+    const url = new URL(location); url.searchParams.set("color", r.value); history.replaceState(null, "", url);
+    mostrar();
   };
-  form.oninput = contar;
-  $$("[data-total]", form).forEach((b) => (b.onclick = () => { form.total.value = b.dataset.total; contar(); }));
+  if (campoEquipo) { campoEquipo.value = equipo; campoEquipo.addEventListener("input", () => { guardarEquipo(campoEquipo.value); estampar(); actualizar(); }); }
+  form.oninput = actualizar;
+  $$("[data-total]", form).forEach((b) => (b.onclick = () => { form.total.value = b.dataset.total; actualizar(); }));
+  // Al volver atrás, el navegador puede recordar otro color
+  addEventListener("pageshow", () => { mostrar(); actualizar(); });
+  mostrar(); actualizar();
+
   form.onsubmit = (e) => {
     e.preventDefault();
-    const datos = new FormData(form), color = datos.get("color"), campos = $$("[name=talle], [name=total]", form);
+    const datos = new FormData(form), color = datos.get("color");
     let sumadas = 0;
     for (const i of campos) {
-      const n = Math.min(9999, Math.max(0, Math.floor(+i.value || 0)));
+      const n = valor(i);
       if (!n) continue;
       const talle = i.dataset.talle || "A definir";
       const l = lineas.find((x) => x.id === id && x.color === color && x.talle === talle);
-      l ? (l.n += n) : lineas.push({ id, color, talle, n });
-      sumadas += n; i.value = "";
+      l ? (l.n = Math.min(9999, l.n + n)) : lineas.push({ id, color, talle, n });
+      sumadas += n;
     }
     const aviso = $(".aviso", form);
     aviso.classList.toggle("error", !sumadas);
-    if (!sumadas) { aviso.textContent = "Escribí cuántas unidades querés: por talle o el total."; campos[0].focus(); return; }
-    prefs[id] = { tec: datos.get("tec"), zonas: datos.getAll("zona") };
-    guardar(); contar();
-    aviso.textContent = `Agregamos ${unidades(sumadas)}. `;
-    const ver = document.createElement("a"); ver.href = BASE + "pedido/"; ver.textContent = "Ver mi pedido";
-    aviso.append(ver);
+    if (!sumadas) { aviso.textContent = "Falta la cantidad: escribila por talle o poné el total."; campos[0].focus(); return; }
+    prefs[`${id}|${color}`] = { tec: datos.get("tec"), zonas: datos.getAll("zona"), equipo: campoEquipo ? equipo.trim() : "" };
+    campos.forEach((i) => (i.value = ""));
+    guardar(); actualizar();
+    aviso.textContent = `Agregamos ${unidades(sumadas)} en ${color === "A definir" ? "color a definir" : color.toLowerCase()}. Podés sumar otro color o `;
+    const ver = document.createElement("a"); ver.href = BASE + "pedido/"; ver.textContent = "ver la lista";
+    aviso.append(ver, ".");
   };
-  contar();
 }
 
 /* ---------- Página del pedido ---------- */
@@ -202,10 +246,10 @@ if (form) {
     if (v("uso")) m.push(`Es para: ${v("uso")}.`);
     for (const id of modelos()) {
       m.push("", `*${PRENDAS[id].nombre}* (${totalDe(id)})`);
-      for (const c of coloresDe(id)) m.push(`${c}: ${lineas.filter((l) => l.id === id && l.color === c).map((l) => `${l.talle === "A definir" ? "talles a definir" : l.talle} x ${l.n}`).join(", ")}`);
-      const p = prefs[id];
-      if (p?.tec) m.push(`Técnica: ${p.tec}`);
-      if (p?.zonas?.length) m.push(`Logo en: ${p.zonas.join(", ")}`);
+      const como = (c) => { const p = prefDe(id, c); return [p.tec && `Técnica: ${p.tec === "No sé, recomendame" ? "a recomendar" : p.tec}`, p.zonas && `Logo en: ${p.zonas.join(", ") || "a definir"}`, p.equipo && `Nombre: ${p.equipo}`].filter(Boolean); };
+      const cs = coloresDe(id), iguales = cs.every((c) => como(c).join() === como(cs[0]).join());
+      for (const c of cs) { m.push(`${c === "A definir" ? "Color a definir" : c}: ${lineas.filter((l) => l.id === id && l.color === c).map((l) => `${l.talle === "A definir" ? "talles a definir" : l.talle} x ${l.n}`).join(", ")}`); if (!iguales) m.push(...como(c).map((x) => `  ${x}`)); }
+      if (iguales) m.push(...como(cs[0]));
     }
     if (consultas.length) { m.push("", "Para consultar:"); for (const id of consultas) m.push(`- ${EXTRAS[id].nombre} [${EXTRAS[id].rotulo.toUpperCase()}]`); }
     if (v("idea")) m.push("", `La idea: ${v("idea")}`);
@@ -230,7 +274,7 @@ if (form) {
     const lista = $(".lineas"); lista.textContent = "";
     for (const id of modelos()) {
       const p = PRENDAS[id], art = crear("article"), img = new Image(72, 90), info = crear("div"), h = crear("h3"), a = crear("a", p.nombre), est = crear("p", "", "minimo");
-      img.src = ruta(p.colores[coloresDe(id)[0]] || p.foto, "-s"); img.alt = "";
+      img.src = ruta(coloresDe(id).map((c) => p.colores[c]).find(Boolean) || p.foto, "-s"); img.alt = ""; // el color va escrito al lado
       a.href = BASE + p.url; h.append(a); est.dataset.estado = id; info.append(h, est);
       for (const l of lineas.filter((x) => x.id === id)) {
         const fila = crear("div", "", "fila"), lab = crear("label"), n = crear("input"), x = crear("button", "Quitar", "enlace");
@@ -238,7 +282,7 @@ if (form) {
         n.type = "number"; n.min = 1; n.max = 9999; n.inputMode = "numeric"; n.value = l.n; n.autocomplete = "off";
         n.oninput = (e) => { e.stopPropagation(); const v = Math.floor(+n.value); if (v > 0) { l.n = Math.min(9999, v); actualizar(); } };
         n.onblur = () => (n.value = l.n);
-        lab.append(crear("span", `${l.color}, ${talle}`), n);
+        lab.append(crear("span", `${l.color === "A definir" ? "Color a definir" : l.color}, ${talle}`), n);
         x.type = "button"; x.setAttribute("aria-label", `Quitar ${p.nombre}, ${l.color}, ${talle}`);
         x.onclick = () => { lineas = lineas.filter((y) => y !== l); dibujar(); };
         fila.append(lab, x); info.append(fila);
@@ -251,16 +295,40 @@ if (form) {
       x.type = "button"; x.setAttribute("aria-label", `Quitar ${p.nombre}`);
       x.onclick = () => { consultas = consultas.filter((y) => y !== id); dibujar(); };
       info.append(crear("span", p.rotulo, "rotulo"), h, x);
-      art.append(crear("span", "", "sin-foto"), info); lista.append(art);
+      art.append(crear("span", "Idea", "sin-foto"), info); lista.append(art);
     }
     actualizar();
   }
-  form.oninput = actualizar;
-  form.onsubmit = (e) => e.preventDefault();
+  // Lo escrito se conserva mientras la pestaña esté abierta: recargar o volver atrás no lo borra
+  const DATOS = ["idea", "nombre", "uso", "organizacion", "fecha", "notas"];
+  try { const g = JSON.parse(sessionStorage.getItem("cb-datos")) || {}; for (const k of DATOS) if (g[k] && !campo(k).value) campo(k).value = g[k]; } catch {}
   const aviso = $(".revisar .aviso");
-  $("#enviar").addEventListener("click", () => (aviso.textContent = "Abrimos WhatsApp con tu pedido. Falta que toques Enviar."));
-  $("#copiar").onclick = async () => {
-    try { await navigator.clipboard.writeText(mensaje()); aviso.textContent = "Copiamos el pedido."; }
+  const marcar = (c, texto) => { const e = $(`#error-${c.name}`); e.textContent = texto; c.setAttribute("aria-invalid", Boolean(texto)); };
+  const faltas = () => [
+    [campo("idea"), !lineas.length && !consultas.length && !campo("idea").value.trim() && "Agregá un producto o contanos la idea en una línea."],
+    [campo("nombre"), !campo("nombre").value.trim() && "Escribí tu nombre."],
+  ];
+  // Recién después del primer intento se corrige mientras se escribe
+  let intento = false;
+  const validar = (e) => {
+    intento = true;
+    const f = faltas(); f.forEach(([c, t]) => marcar(c, t || ""));
+    const mal = f.filter(([, t]) => t);
+    aviso.classList.toggle("error", mal.length > 0);
+    if (mal.length) { e.preventDefault(); aviso.textContent = mal.length === 1 ? "Falta un dato para poder enviarlo." : `Faltan ${mal.length} datos para poder enviarlo.`; mal[0][0].focus(); }
+    return !mal.length;
+  };
+  form.oninput = () => {
+    try { sessionStorage.setItem("cb-datos", JSON.stringify(Object.fromEntries(DATOS.map((k) => [k, campo(k).value])))); } catch {}
+    if (intento) { const f = faltas(); f.forEach(([c, t]) => marcar(c, t || "")); if (!f.some(([, t]) => t)) { aviso.textContent = ""; aviso.classList.remove("error"); } }
+    actualizar();
+  };
+  form.onsubmit = (e) => e.preventDefault();
+  $("#enviar").addEventListener("click", (e) => { if (validar(e)) aviso.textContent = "Abrimos WhatsApp con tu pedido de presupuesto. Falta que toques Enviar."; });
+  $("#mail").addEventListener("click", validar);
+  $("#copiar").onclick = async (e) => {
+    if (!validar(e)) return;
+    try { await navigator.clipboard.writeText(mensaje()); aviso.textContent = "Copiamos el mensaje."; }
     catch { getSelection().selectAllChildren($("#vista")); aviso.textContent = "Seleccionamos el texto para que lo copies."; }
   };
   dibujar();
