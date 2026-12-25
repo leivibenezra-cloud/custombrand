@@ -44,7 +44,7 @@ const MOSAICO = [
 
 export function inicio({ u, N, CATS, RUBROS, TECNICAS, porId, tarjeta, img, ruta, wa, esc }) {
   const dos = ["tercer-tiempo", "viento-sur"].map((s) => COLECCIONES.find((c) => c.slug === s));
-  const taller = [["det-union", "Unión de dos colores"], ["det-cierre", "Cierre y cuello"], ["det-capucha", "Capucha y costuras"], ["det-sherpa", "Interior de sherpa"]];
+  const taller = [["det-union", "Unión de dos colores"], ["det-capucha", "Capucha y costuras"], ["det-sherpa", "Interior de sherpa"]];
   return `<section class="tapa" aria-labelledby="t-tapa">
 <div class="lista-marco"><div class="lista">
 <img src="/assets/campana/col-la-lista.jpg" width="1536" height="864" alt="Imagen conceptual: seis personas de espaldas con buzos negros iguales frente a una pared amarilla" fetchpriority="high">
@@ -71,7 +71,7 @@ ${dos.map((c) => `<a class="campana-grande" href="${u(`colecciones/${c.slug}/`)}
 <section class="elegidos ancho" aria-labelledby="t-eleg"><h2 id="t-eleg">Productos elegidos</h2><ul class="grilla cuatro">${["canguro", "bitono", "bomber", "piluso"].map((id) => tarjeta(porId(id))).join("")}</ul></section>
 
 <section class="taller" aria-labelledby="t-taller"><div class="ancho taller-grilla">
-<div class="taller-fotos"><figure class="grande">${img("detalle-bordado", "Imagen conceptual: bordado amarillo sobre tela negra")}<figcaption>Bordado</figcaption></figure>${taller.map(([n, t]) => `<figure>${img(n, `Imagen conceptual: ${t.toLowerCase()}`)}<figcaption>${t}</figcaption></figure>`).join("")}</div>
+<div class="taller-fotos"><figure class="grande">${img("taller-bordado", "Imagen conceptual: tres arcos bordados en hilo amarillo sobre tela negra")}<figcaption>Bordado</figcaption></figure><figure>${img("taller-estampa", "Imagen conceptual: franjas y un círculo negros estampados sobre algodón claro")}<figcaption>Estampado</figcaption></figure>${taller.map(([n, t]) => `<figure>${img(n, `Imagen conceptual: ${t.toLowerCase()}`)}<figcaption>${t}</figcaption></figure>`).join("")}</div>
 <div class="taller-texto"><h2 id="t-taller">Se nota de cerca</h2><p>Antes de producir definimos con vos cómo se aplica el logo.</p><ul>${TECNICAS.map(([t, , p]) => `<li><b>${t}</b><span>${p}</span></li>`).join("")}</ul><a class="enlace" href="${u("tecnicas-de-estampado/")}">Comparar las técnicas</a></div></div></section>
 
 <section class="quienes ancho" aria-labelledby="t-quien"><h2 id="t-quien">Para quién</h2>

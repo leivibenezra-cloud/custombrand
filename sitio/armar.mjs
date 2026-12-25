@@ -30,7 +30,7 @@ const fondo = (c) => {
 };
 // Imágenes: todas en assets/campana, conceptuales. Una por producto; los colores se siguen eligiendo aparte.
 const ruta = (n, suf = "") => `/assets/campana/${n}${suf}.jpg`;
-const MEDIDAS = { "col-primer-dia": [1200, 939], "detalle-bordado": [1536, 1024] };
+const MEDIDAS = { "col-primer-dia": [1200, 939], "taller-bordado": [1536, 1024], "taller-estampa": [1536, 1024], accesorios: [1536, 1024] };
 const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : [1536, 864]);
 const portada = (p) => `p-${p.id}`;
 const PORTADA = { bomber: 21, puffer: 29, cire: 39, camperon: 46, "camperon-largo": 76, rompeviento: 53, bitono: 61, tricolor: 69, anorak: 85, canguro: 160, redondo: 0, largo: 152, remera: 164, piluso: 172, gorra: 169, beanie: 171, "k-corte": 121, "k-lisa": 135, "k-bomber": 128, "k-abrigo": 93, "k-bitono": 102, "k-sherpa": 109 };
@@ -165,7 +165,7 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
   /* Categorías */
   CATS.forEach((c, i) => {
     const reales = PRENDAS.filter((p) => p.cat === i), ideas = extras.filter((p) => p.cat === i);
-    const campana = { 0: ["col-viento-sur", "viento-sur"], 1: ["col-la-lista", "la-lista"], 2: ["mesa-merch", "esquina"], 3: ["detalle-bordado", "esquina"] }[i];
+    const campana = { 0: ["col-viento-sur", "viento-sur"], 1: ["col-la-lista", "la-lista"], 2: ["col-prueba-de-sonido", "prueba-de-sonido"], 3: ["accesorios", "esquina"] }[i];
     const corte = reales.length > 4 ? 4 : reales.length;
     const col = campana && COLECCIONES.find((x) => x.slug === campana[1]);
     pagina(c.slug + "/", {
