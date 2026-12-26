@@ -62,7 +62,7 @@ const servidor = http.createServer((q, r) => {
     ok(/color=Negro/.test(p.url()) && /canguro--negro/.test(await p.getAttribute(".principal img", "src")), "Color con el teclado: cambia imagen y dirección");
     await p.click(".armado [type=submit]"); ok(/Falta la cantidad/.test(await p.textContent(".aviso")), "Ficha sin cantidad: explica qué falta");
     await p.fill("#equipo", "Los Halcones"); await p.click(".chip:has-text('Serigrafía')"); await p.click(".chip:has-text('Espalda')");
-    await p.fill("[data-talle=M]", "12"); await p.fill("[data-talle=L]", "13");
+    await p.click(".por-talle summary"); await p.fill("[data-talle=M]", "12"); await p.fill("[data-talle=L]", "13");
     const m = await dec("#wa-ficha"), res = await p.innerText(".eleccion dl");
     for (const x of ["Color: Negro", "Técnica: Serigrafía", "Logo en: Pecho, Espalda", "Nombre: Los Halcones", "M x 12, L x 13 (25 unidades)"]) ok(m.includes(x) && res.includes(x.split(": ").pop()), `Mensaje de la ficha: ${x}`, m);
     ok((await p.textContent(".estampa text")) === "LOS HALCONES", "Nombre del equipo sobre la prenda");

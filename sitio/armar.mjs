@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { NEGOCIO as N, TALLES, CATEGORIAS, PRENDAS, RUBROS, TECNICAS, PASOS, PREGUNTAS, hex } from "./contenido.mjs";
 import { encabezado, FOTOS, inicio, pie } from "./diseno.mjs";
+import { rubro } from "./rubros.mjs";
 import { COLECCIONES, arte } from "./colecciones.mjs";
 import { EXTRA, FICHA_DISPONIBLES } from "./catalogo.mjs";
 
@@ -35,7 +36,7 @@ const FOTO_CAT = {
   "ropa-deportiva-personalizada": ["voley", "Tres jugadoras de vóley con camisetas violeta y turquesa, una en pleno salto"],
 };
 const MEDIDAS = { basquet: [1100, 1008], "col-primer-dia": [1200, 939], "taller-bordado": [1536, 1024], "taller-estampa": [1536, 1024], accesorios: [1536, 1024] };
-const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : [1536, 864]);
+const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : n.startsWith("ej-") ? [900, 900] : n.startsWith("tec-") ? [1200, 900] : n.startsWith("liso-") ? [900, 1125] : [1536, 864]);
 const portada = (p) => `p-${p.id}`;
 const PORTADA = { bomber: 21, puffer: 29, cire: 39, camperon: 46, "camperon-largo": 76, rompeviento: 53, bitono: 61, tricolor: 69, anorak: 85, canguro: 157, redondo: 0, largo: 152, remera: 164, piluso: 172, gorra: 169, beanie: 171, "k-corte": 121, "k-lisa": 135, "k-bomber": 128, "k-abrigo": 93, "k-bitono": 102, "k-sherpa": 109 };
 const slugColor = (c) => (c === "Azul marino" ? "marino" : c.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/g, "-"));
@@ -55,7 +56,11 @@ const fotoIdea = (p) => hayFoto(`p-${p.id.toLowerCase()}`);
 const enColor = (p) => (coloresDe(p)[0] ? ` en ${coloresDe(p)[0].color.toLowerCase()}` : "");
 const alt = (p) => `${nombreLargo(p)}${enColor(p)}`;
 // Otras vistas que existen de verdad: [imagen, qué se ve]
-const VISTAS = { bomber: [["m-nico", "Puesta, en negro"]], remera: [["m-luz", "Puesta, sin estampa"]], gorra: [["m-nico", "Puesta, en negro"]] };
+// El texto de estos modelos no coincide con su foto: no se muestra en la tarjeta hasta confirmarlo
+const TEXTO_DUDOSO = ["rompeviento", "k-corte", "k-bomber", "k-bitono"];
+const PUESTAS = { bomber: ["m-nico", "Puesta, en negro"], remera: ["m-luz", "Puesta"], gorra: ["m-nico", "Puesta, en negro"], canguro: ["det-capucha", "Capucha"], bitono: ["det-union", "Unión de colores"], "k-sherpa": ["det-sherpa", "Interior de sherpa"] };
+// La foto principal lleva un diseño de ejemplo (herramientas/estampar.py); liso-* es la misma prenda sin nada
+const vistasDe = (p, tecnicas) => [[`ej-${p.id}`, tecnicas.includes("Bordado") ? "El bordado, de cerca" : "La estampa, de cerca"], PUESTAS[p.id], [`liso-${p.id}`, "Sin diseño"]].filter((x) => x && hayFoto(x[0]));
 // Dónde va el nombre del equipo sobre la imagen: centro x, centro y y ancho, en %
 const ESTAMPA = { cire: [59, 36, 12], camperon: [58, 35, 12], anorak: [60, 47, 14], canguro: [50, 46, 27], redondo: [51, 46, 27], kids: [59, 46, 12] };
 
@@ -110,10 +115,10 @@ function armarSitio() {
     const c = CATS[p.cat], idea = Boolean(p.estado), foto = idea ? fotoIdea(p) : portada(p), nombre = idea ? p.nombre : nombreLargo(p);
     const fotos = idea ? {} : Object.fromEntries(coloresDe(p).flatMap((x) => partes(x.color).map((t, i) => [t, x.n, i])).sort((a, b) => b[2] - a[2]));
     const titulo = `<${nivel}>${esc(nombre)}</${nivel}>`;
-    const datos = `<span class="ficha-corta"><span class="rotulo ${p.estado || "disponible"}">${idea ? ESTADOS[p.estado].rotulo : "Disponible"}</span><span>${esc(c.nav)}</span></span>`;
+    const datos = idea ? `<span class="ficha-corta"><span class="rotulo ${p.estado}">${ESTADOS[p.estado].rotulo}</span></span>` : "";
     return `<li class="tarjeta${idea ? ` idea ${p.estado}` : ""}${foto ? "" : " sin"}" data-cat="${c.slug}" data-estado="${p.estado || "disponible"}" data-txt="${esc(`${nombre} ${c.nav} ${idea ? p.texto : p.corto}`.toLowerCase())}" data-fotos="${esc(JSON.stringify(fotos))}"${idea || !coloresDe(p)[0] ? "" : ` data-base="${esc(coloresDe(p)[0].color.toLowerCase())}"`}>
 <a href="${urlPrenda(p)}">${foto ? `<span class="foto">${img(foto, idea ? `${nombre}` : alt(p))}</span>${datos}${titulo}` : `<div class="foto sin-foto">${titulo}</div>${datos}`}</a>
-<p>${idea ? esc(p.texto) : `Mínimo habitual: ${N.minimo}`}</p>${idea ? "" : muestras(p)}</li>`;
+<p>${idea ? esc(p.texto) : TEXTO_DUDOSO.includes(p.id) ? "" : esc(p.corto)}</p>${idea ? "" : muestras(p)}</li>`;
   };
   // La primera tarjeta se agranda solo si así no quedan huecos en la fila
   const huecos = (n, crece) => `n-${Math.min(n, 4)}${crece && n >= 5 && n % 4 === 1 ? " d4" : ""}${crece && n >= 3 && n % 3 === 0 ? " d3" : ""}${n % 2 ? " impar" : ""}`;
@@ -252,35 +257,32 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
       foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina",
       cuerpo: `<div class="ancho ficha" data-prenda="${p.id}">
 <div class="galeria"><figure class="principal"${p.probador ? ` data-estampa="${ESTAMPA[p.probador].join(" ")}"` : ""}>${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>
-<p class="leyenda" aria-live="polite">Imagen ilustrativa${enColor(p)}. El producto final puede variar.</p>${p.nota ? `<p class="minimo">${esc(p.nota)}</p>` : ""}
-${VISTAS[p.id] ? `<div class="vistas">${VISTAS[p.id].map(([n, t]) => `<figure>${img(n, `${nombre}, ${t.toLowerCase()}`)}<figcaption>${t}</figcaption></figure>`).join("")}</div>` : ""}</div>
-<div class="detalle"><p class="ficha-corta"><span class="rotulo disponible">Disponible</span><span>Mínimo habitual: ${N.minimo} por modelo</span></p><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
-${p.probador ? `<div class="nombre"><label for="equipo">Miralo con el nombre de tu equipo (opcional)</label><input id="equipo" maxlength="14" placeholder="Los Halcones" autocomplete="off" spellcheck="false" aria-describedby="ayuda-equipo"><p class="minimo" id="ayuda-equipo">Aparece sobre la prenda, en el color que elijas. Es una vista aproximada.</p></div>` : ""}<form class="armado" data-nombre="${esc(nombre)}" novalidate>
-${cols.length ? `<fieldset><legend>Color: <output name="elegido">${cols[0].color}</output></legend><div class="colores">${cols.map((x, i) => `<label class="color" title="${x.color}"><input type="radio" name="color" value="${x.color}" data-imagen="${x.n || ""}"${i ? "" : " checked"}><i style="background:${fondo(x.color)}"></i><span class="oculto">${x.color}</span></label>`).join("")}</div></fieldset>` : '<input type="hidden" name="color" value="A definir">'}
-<fieldset><legend>Técnica</legend><div class="chips">${["No sé, recomendame", ...tecnicas].map((t, i) => `<label class="chip"><input type="radio" name="tec" value="${t}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</div></fieldset>
-<fieldset><legend>Dónde va el logo</legend><div class="chips">${fx.zonas.map((z, i) => `<label class="chip"><input type="checkbox" name="zona" value="${ZONAS[z]}"${i ? "" : " checked"}><span>${ZONAS[z]}</span></label>`).join("")}</div></fieldset>
-<fieldset><legend>Cantidad por talle</legend><div class="talles">${talles.map((t) => `<label>${t}<input type="number" name="talle" data-talle="${t}" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label>`).join("")}</div>
-<p class="todavia">¿Todavía no sabés los talles? Poné el total.</p><div class="total"><div class="chips">${[25, 50, 100].map((n) => `<button type="button" class="chip" data-total="${n}">${n}</button>`).join("")}</div><label>Total<input type="number" name="total" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
-<p class="minimo">El mínimo habitual es de ${N.minimo} unidades por modelo. Podés mezclar talles y colores.</p></fieldset>
+<p class="leyenda" aria-live="polite">Imagen ilustrativa${enColor(p)}, con un diseño de ejemplo. El producto final puede variar.</p>${p.nota ? `<p class="minimo">${esc(p.nota)}</p>` : ""}
+<div class="vistas">${vistasDe(p, tecnicas).map(([n, t]) => `<figure>${img(n, `${nombre}: ${t.toLowerCase()}`)}<figcaption>${t}</figcaption></figure>`).join("")}</div></div>
+<div class="detalle"><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
+<form class="armado" data-nombre="${esc(nombre)}" novalidate>
+${cols.length ? `<fieldset><legend><b>1</b> Color: <output name="elegido">${cols[0].color}</output></legend><div class="colores">${cols.map((x, i) => `<label class="color" title="${x.color}"><input type="radio" name="color" value="${x.color}" data-imagen="${x.n || ""}"${i ? "" : " checked"}><i style="background:${fondo(x.color)}"></i><span class="oculto">${x.color}</span></label>`).join("")}</div></fieldset>` : '<input type="hidden" name="color" value="A definir">'}
+<fieldset><legend><b>${cols.length ? 2 : 1}</b> Tu diseño</legend>${p.probador ? `<div class="nombre"><label for="equipo">Escribí un nombre y miralo en la prenda (opcional)</label><input id="equipo" maxlength="14" placeholder="Los Halcones" autocomplete="off" spellcheck="false"></div>` : ""}<p class="paso-texto">Dónde va</p><div class="chips">${fx.zonas.map((z, i) => `<label class="chip"><input type="checkbox" name="zona" value="${ZONAS[z]}"${i ? "" : " checked"}><span>${ZONAS[z]}</span></label>`).join("")}</div>
+${tecnicas.length > 1 ? `<p class="paso-texto">Técnica</p><div class="chips">${["No sé, recomendame", ...tecnicas].map((t, i) => `<label class="chip"><input type="radio" name="tec" value="${t}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</div>` : `<input type="hidden" name="tec" value="${tecnicas[0]}"><p class="minimo">Esta prenda se personaliza con ${tecnicas[0].toLowerCase()}.</p>`}</fieldset>
+<fieldset><legend><b>${cols.length ? 3 : 2}</b> Cantidad</legend><div class="total"><div class="chips">${[25, 50, 100].map((n) => `<button type="button" class="chip" data-total="${n}">${n}</button>`).join("")}</div><label>Otra<input type="number" name="total" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
+<p class="minimo">El mínimo habitual es de ${N.minimo} unidades por modelo. Podés mezclar talles y colores.</p>
+<details class="por-talle"><summary>Ya sé los talles</summary><div class="talles">${talles.map((t) => `<label>${t}<input type="number" name="talle" data-talle="${t}" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label>`).join("")}</div></details></fieldset>
 <section class="eleccion" aria-labelledby="t-eleccion" hidden><h2 id="t-eleccion">Tu elección</h2><dl></dl></section>
 <div class="acciones-ficha"><button class="boton" type="submit">Agregar al presupuesto</button><a class="boton claro" id="wa-ficha" href="${wa(`Hola CustomBrand, quiero consultar por: ${nombre}.`)}" target="_blank" rel="noopener">Consultar esto por WhatsApp</a></div>
 <p class="aviso" role="status"></p><p class="minimo">Es un pedido de presupuesto: no comprás ni pagás nada en el sitio.</p></form>
 ${p.probador ? `<p class="otras"><a class="enlace" href="${u("probador/")}?prenda=${p.probador}">Probar mi logo en esta prenda</a></p>` : ""}
-<h2>Características</h2><ul class="datos">${p.datos.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
-<dl class="condiciones"><div><dt>Producción</dt><dd>Hasta 20 días hábiles</dd></div><div><dt>Envío</dt><dd>A todo el país, o retiro en Buenos Aires con cita</dd></div><div><dt>Pago</dt><dd>Transferencia o Mercado Pago</dd></div><div><dt>Logo</dt><dd><a href="${u("tecnicas-de-estampado/")}">Ver técnicas</a></dd></div></dl></div></div>
-<section class="ancho bloque"><h2>Tabla de medidas</h2><p>Te enviamos la tabla de medidas de esta prenda cuando nos escribís.</p>${enColeccion.length ? `<p class="chips-enlaces">Aparece en: ${enColeccion.map((x) => `<a class="chip" href="${u(`colecciones/${x.slug}/`)}">${x.nombre}</a>`).join("")}</p>` : ""}</section>
+</div>
+<div class="mas"><h2>Características</h2><ul class="datos">${p.datos.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+<h2>Para tener en cuenta</h2><dl class="condiciones"><div><dt>Talles</dt><dd>${talles.length > 1 ? `${talles[0]} a ${talles.at(-1)}. Te enviamos la tabla de medidas cuando nos escribís.` : "Talle único."}</dd></div><div><dt>Producción</dt><dd>Hasta 20 días hábiles</dd></div><div><dt>Envío</dt><dd>A todo el país, o retiro en Buenos Aires con cita</dd></div><div><dt>Pago</dt><dd>Transferencia o Mercado Pago</dd></div><div><dt>Logo</dt><dd><a href="${u("tecnicas-de-estampado/")}">Ver las técnicas</a></dd></div></dl>${enColeccion.length ? `<p class="chips-enlaces">Aparece en: ${enColeccion.map((x) => `<a class="chip" href="${u(`colecciones/${x.slug}/`)}">${x.nombre}</a>`).join("")}</p>` : ""}</div></div>
 <section class="ancho bloque"><h2>Combina con</h2>${grilla(parecidas)}</section>`,
     });
   }
 
   /* Rubros */
-  const FOTO_RUBRO = { "camperas-para-clubes": "gol", "ropa-para-colegios": "paraguas", "indumentaria-para-empresas": "cafe", "buzos-de-egresados": "col-la-lista" };
+  const FOTO_RUBRO = { "camperas-para-clubes": "niebla", "ropa-para-colegios": "p-k-lisa", "indumentaria-para-empresas": "cafe", "buzos-de-egresados": "col-la-lista" };
   for (const r of RUBROS) pagina(r.slug + "/", {
     titulo: r.titulo, desc: r.desc, foto: FOTO_RUBRO[r.slug], camino: [[r.nav]],
-    cuerpo: `<div class="ancho rubro-tapa s-${r.slug}"><div><h1>${r.h1}</h1><p>${esc(r.intro)}</p><p class="acciones"><a class="boton" href="#prendas">Ver prendas</a><a class="enlace" href="${wa(`Hola CustomBrand, busco indumentaria para: ${r.nav.toLowerCase()}.`)}">Consultar por WhatsApp</a></p></div><div class="kit">${img(FOTO_RUBRO[r.slug], `Prendas para ${r.nav.toLowerCase()}`, { prioridad: true })}</div></div>
-<section class="guia"><div class="ancho guia-grilla">${r.puntos.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}</div></section>
-<section class="ancho bloque" id="prendas"><h2>Prendas para ${r.nav.toLowerCase()}</h2>${grilla(r.prendas.map(porId))}<p class="chips-enlaces">Ver toda la categoría: ${[...new Set(r.prendas.map((x) => porId(x).cat))].map((i) => `<a class="chip" href="${u(CATS[i].slug + "/")}">${CATS[i].nav}</a>`).join("")}</p></section>
-<section class="ancho bloque"><h2>Preguntas antes de pedir</h2>${preguntas(r.faq || PREGUNTAS.slice(0, 5))}</section>${cierre}`,
+    cuerpo: rubro(r, ctx),
   });
 
   /* Colecciones */
@@ -311,8 +313,7 @@ ${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p 
     titulo: "Estampado y bordado: serigrafía, DTF y más | CustomBrand", camino: [["Técnicas de estampado"]],
     desc: "Bordado, serigrafía, DTF y sublimación textil: qué es cada técnica, en qué prendas funciona y cuál conviene según tu logo, la cantidad y la tela.",
     cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Técnicas de estampado y bordado</h1><p>Hay cuatro formas de aplicar un logo. Cuál conviene depende de la tela, de los colores del diseño y de la cantidad.</p></header>
-<div class="tabla-marco"><table><caption class="oculto">Comparación de técnicas</caption><thead><tr><th scope="col">Técnica</th><th scope="col">Va bien en</th><th scope="col">Conviene para</th></tr></thead><tbody>${TECNICAS.map(([t, , p, c]) => `<tr><th scope="row">${t}</th><td>${p}</td><td>${c}</td></tr>`).join("")}</tbody></table></div>
-${TECNICAS.map(([t, d]) => `<section><h2>${t}</h2><p>${d}</p></section>`).join("")}
+</div><div class="ancho tecnicas">${TECNICAS.map(([t, d, prendas, conviene]) => { const n = { Bordado: "taller-bordado", Serigrafía: "tec-serigrafia", DTF: "tec-dtf", Sublimación: "tec-sublimacion" }[t]; return `<section><figure>${img(n, `${t} de cerca, con un diseño de ejemplo`)}</figure><div><h2>${t}</h2><p>${d}</p><dl class="condiciones"><div><dt>Va bien en</dt><dd>${prendas}</dd></div><div><dt>Conviene</dt><dd>${conviene}</dd></div></dl></div></section>`; }).join("")}</div><div class="ancho texto-pagina">
 <section><h2>Qué archivo mandar</h2><p>Lo mejor es un archivo vectorial (AI, PDF o SVG). Si no lo tenés, mandanos la imagen más grande que encuentres y la revisamos.</p></section></div>${cierre}`,
   });
   pagina("como-comprar/", {

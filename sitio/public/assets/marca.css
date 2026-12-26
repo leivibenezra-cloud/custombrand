@@ -241,7 +241,7 @@ body.menu-abierto { overflow: hidden; }
 
 /* ---------- Ficha ---------- */
 .ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 8px; align-items: start; }
-@media (min-width: 900px) { .ficha { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; } .galeria { position: sticky; top: 88px; } }
+@media (min-width: 900px) { .ficha { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; } .galeria { grid-column: 1; } .ficha:not(.idea-ficha) .detalle { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 80px; } .mas { grid-column: 1; } }
 .galeria { min-width: 0; }
 .principal { position: relative; background: var(--gris-foto); overflow: hidden; }
 .principal img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; max-height: calc(100dvh - 190px); }
@@ -249,7 +249,7 @@ body.menu-abierto { overflow: hidden; }
 .detalle h1 { font-size: clamp(34px, 3.2vw, 46px); }
 .detalle h2 { font: 600 18px/1.3 var(--texto); margin: 32px 0 12px; }
 .bajada { margin-block: 12px 24px; font-size: 19px; line-height: 1.4; }
-.armado { display: grid; gap: 32px; justify-items: stretch; }
+.armado { display: grid; gap: 28px; justify-items: stretch; }
 .armado output { font-weight: 400; }
 .talles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 392px; }
 .talles label { display: grid; gap: 4px; text-align: center; font-weight: 600; }
@@ -402,7 +402,7 @@ body.menu-abierto .wa-fijo, body:has(.pedido-pagina, .escenario) .wa-fijo { disp
 .principal img { transition: opacity .15s; }
 .leyenda { margin-top: 12px; font-size: 14px; color: var(--gris-texto); max-width: none; }
 .leyenda.falta { padding: 10px 12px; border-left: 4px solid var(--amarillo); background: var(--gris-foto); color: var(--negro); font-weight: 600; }
-.vistas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 24px; }
+.vistas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 24px; }
 .vistas figure { position: relative; } .vistas img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .vistas figcaption { margin-top: 8px; font-size: 14px; color: var(--gris-texto); }
 .ampliar { position: absolute; right: 0; top: 0; min-height: 44px; padding: 0 16px; border: 0; background: var(--blanco); font-weight: 600; font-size: 14px; cursor: pointer; }
@@ -458,3 +458,36 @@ p.grupo-titulo { min-height: 44px; display: inline-flex; align-items: center; }
 main > :last-child:not(.pano, .otra-coleccion) { padding-bottom: var(--bloque); }
 main > .rubro-tapa:last-child { padding-bottom: 0; margin-bottom: var(--bloque); }
 @media (max-width: 599px) { .lista { width: 160%; margin-left: -30%; } }
+
+/* ---------- Ficha en tres pasos ---------- */
+.armado legend b { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; background: var(--negro); color: var(--blanco); font: 600 15px/1 var(--texto); }
+.paso-texto { margin: 16px 0 8px; color: var(--gris-texto); } .armado .nombre { margin: 0; }
+.por-talle { margin-top: 12px; border-block: 1px solid var(--gris-linea); } .por-talle summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; }
+.por-talle summary::-webkit-details-marker { display: none; } .por-talle summary::after { content: "+"; font-size: 22px; font-weight: 400; } .por-talle[open] summary::after { content: "\2212"; } .por-talle .talles { padding-bottom: 16px; }
+.mas h2 { font: 600 20px/1.3 var(--texto); margin: 0 0 12px; } .mas .condiciones + p { margin-top: 24px; } .mas .datos + h2 { margin-top: 40px; } .mas .condiciones { margin-top: 0; }
+
+/* ---------- Páginas para cada grupo ---------- */
+.puesto { display: grid; gap: 24px; } .puesto figure { overflow: hidden; } .puesto figure img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.puesto > div > p { margin: 8px 0 24px; font-size: 18px; max-width: 34em; }
+.grilla.de-tres { gap: 24px 8px; }
+@media (min-width: 900px) { .puesto { grid-template-columns: 5fr 7fr; gap: 40px; align-items: stretch; } .puesto.al-reves { grid-template-columns: 7fr 5fr; } .puesto.al-reves figure { order: 1; } .puesto figure { position: relative; min-height: 460px; } .puesto figure img { position: absolute; inset: 0; aspect-ratio: auto; } .puesto > div { align-self: center; } .grilla.de-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+.tapa-foto { position: relative; } .tapa-foto img { display: block; width: 100%; height: clamp(260px, 44vw, 620px); object-fit: cover; object-position: 20% 10%; }
+.tapa-foto > div { padding-block: 24px 8px; } .tapa-foto h1 { font-size: clamp(36px, 4.4vw, 68px); max-width: 12em; } .tapa-foto p { margin-top: 12px; font-size: 18px; max-width: 34em; } .tapa-foto .acciones { margin-top: 20px; }
+@media (min-width: 900px) { .tapa-foto > div { position: absolute; right: 0; bottom: 0; width: 46%; margin: 0; padding: 32px var(--lado) 32px 40px; background: var(--amarillo); } }
+.colores-club ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 20px; } .colores-club a { display: grid; gap: 8px; padding-bottom: 8px; font-weight: 600; text-decoration: none; } .colores-club a:hover { text-decoration: underline; } .colores-club i { height: clamp(56px, 7vw, 96px); border: 1px solid rgb(0 0 0 / .18); }
+@media (min-width: 900px) { .colores-club ul { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+.marca-cerca { display: grid; gap: 24px; } .marca-cerca figure { position: relative; } .marca-cerca figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; } .marca-cerca figcaption { position: absolute; left: 0; bottom: 0; padding: 6px 12px; background: var(--blanco); font-size: 14px; }
+.marca-cerca h2 { font-size: clamp(32px, 3.4vw, 52px); } .marca-cerca p { margin-top: 16px; font-size: 18px; max-width: 34em; } .marca-cerca .acciones { margin-top: 24px; }
+@media (min-width: 900px) { .marca-cerca { grid-template-columns: 7fr 5fr; gap: 56px; align-items: center; } }
+.aviso-linea { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding-block: 20px; border-block: 2px solid var(--negro); font-size: 18px; }
+.tapa-prendas { background: var(--amarillo); } .tapa-prendas > div { display: grid; gap: 24px; padding-block: 32px; } .tapa-prendas p { margin-top: 16px; font-size: 19px; max-width: 30em; } .tapa-prendas .acciones { margin-top: 24px; } .tapa-prendas ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .tapa-prendas img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+@media (min-width: 900px) { .tapa-prendas > div { grid-template-columns: 5fr 8fr; gap: 48px; align-items: center; } }
+.tapa-curso { background: var(--amarillo); } .tapa-curso .lista > img { max-height: none; } .tapa-curso > .ancho { display: grid; gap: 24px; padding-block: 28px 32px; } .tapa-curso h1 { font-size: clamp(40px, 5vw, 76px); } .tapa-curso p { margin-top: 12px; font-size: 19px; max-width: 32em; } .tapa-curso .acciones { margin-top: 20px; } .tapa-curso .equipo-tapa { align-self: end; }
+@media (min-width: 900px) { .tapa-curso .lista-marco { max-height: 78vh; display: flex; align-items: flex-end; } .tapa-curso .lista { width: 100%; flex: none; margin-bottom: -7%; } .tapa-curso > .ancho { grid-template-columns: 8fr 5fr; gap: 64px; } .tapa-curso .equipo-tapa input { width: 100%; height: 60px; font-size: 28px; } }
+.tiempos { display: grid; gap: 24px; margin-top: 24px; counter-reset: t; } .tiempos li { counter-increment: t; padding-top: 12px; border-top: 2px solid var(--negro); } .tiempos li::before { content: counter(t); font: 400 44px/1 var(--titulo); } .tiempos h3 { margin-top: 8px; font: 600 20px/1.3 var(--texto); } .tiempos p { margin-top: 4px; }
+@media (min-width: 700px) { .tiempos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
+.tecnicas { display: grid; gap: 48px; margin-top: 8px; } .tecnicas section { display: grid; gap: 20px; } .tecnicas img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; } .tecnicas h2 { font-size: clamp(32px, 3.4vw, 52px); } .tecnicas p { margin-top: 12px; font-size: 18px; max-width: 34em; } .tecnicas .condiciones { margin-top: 24px; }
+@media (min-width: 900px) { .tecnicas { gap: 24px; } .tecnicas section { grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; } .tecnicas section:nth-child(even) figure { order: 1; } }
+.vistas .ampliar { inset: 0; width: 100%; height: auto; background: none; border: 0; font-size: 0; }
+.aviso-linea { margin-top: 56px; }
+@media (max-width: 599px) { .grilla.de-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .de-tres .tarjeta :is(p, .muestras) { display: none; } .de-tres .tarjeta h3 { font-size: 15px; } }

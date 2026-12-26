@@ -154,14 +154,14 @@ if (ficha) {
 
   // La imagen siempre dice de qué color es. Si no hay una del color elegido, se avisa.
   const mostrar = () => {
-    const color = colorElegido(), r = radios.find((x) => x.checked), foto = r?.dataset.imagen || PRENDAS[id].foto;
+    const color = colorElegido(), r = radios.find((x) => x.checked), conNombre = campoEquipo && equipo.trim(), foto = (r?.dataset.imagen || PRENDAS[id].foto).replace(/^p-/, conNombre ? "liso-" : "p-");
     if (r) {
       const hay = Boolean(r.dataset.imagen), visto = hay ? color : base;
-      if (grande.getAttribute("src") !== ruta(foto)) { grande.srcset = `${ruta(foto, "-s")} 480w, ${ruta(foto)} 900w`; grande.src = ruta(foto); }
+      if (grande.getAttribute("src") !== ruta(foto)) { conNombre ? grande.removeAttribute("srcset") : (grande.srcset = `${ruta(foto, "-s")} 480w, ${ruta(foto)} 900w`); grande.src = ruta(foto); }
       grande.alt = `${nombre} en ${visto.toLowerCase()}`;
       $(".ampliar", marco)?.setAttribute("aria-label", `Ampliar: ${grande.alt}`);
       leyenda.textContent = !hay ? `Todavía no tenemos imagen en ${color.toLowerCase()}. Esta es en ${base.toLowerCase()}.`
-        : `Imagen ilustrativa en ${color.toLowerCase()}. El producto final puede variar.`;
+        : `Imagen ilustrativa en ${color.toLowerCase()}, con ${conNombre ? "tu nombre como ejemplo" : "un diseño de ejemplo"}. El producto final puede variar.`;
       leyenda.classList.toggle("falta", !hay);
       marco.dataset.visto = visto; form.elegido.value = color;
     }
@@ -180,10 +180,10 @@ if (ficha) {
     const filas = eleccion(), dl = $(".eleccion dl");
     dl.textContent = "";
     for (const [k, v] of filas) { const g = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; g.append(dt, dd); dl.append(g); }
-    $(".eleccion").hidden = false;
+    $(".eleccion").hidden = !campos.some(valor) && !(campoEquipo && equipo.trim());
     $("#wa-ficha").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(["Hola CustomBrand, quiero pedir un presupuesto:", "", ...filas.map(([k, v]) => `${k}: ${v}`)].join("\n"))}`;
     const n = totalDe(id) + campos.reduce((a, i) => a + valor(i), 0);
-    if (n) $(".minimo", $(".talles", form).parentElement).textContent = `${unidades(n)} de este modelo. ${estadoMinimo(n)}.`;
+    if (n) $(".total", form).nextElementSibling.textContent = `${unidades(n)} de este modelo. ${estadoMinimo(n)}.`;
   };
 
   // ?color=Rojo también encuentra "Rojo, blanco y gris"
@@ -198,7 +198,7 @@ if (ficha) {
     const url = new URL(location); url.searchParams.set("color", r.value); history.replaceState(null, "", url);
     mostrar();
   };
-  if (campoEquipo) { campoEquipo.value = equipo; campoEquipo.addEventListener("input", () => { guardarEquipo(campoEquipo.value); estampar(); actualizar(); }); }
+  if (campoEquipo) { campoEquipo.value = equipo; campoEquipo.addEventListener("input", () => { guardarEquipo(campoEquipo.value); mostrar(); actualizar(); }); }
   form.oninput = actualizar;
   $$("[data-total]", form).forEach((b) => (b.onclick = () => { form.total.value = b.dataset.total; actualizar(); }));
   // Al volver atrás, el navegador puede recordar otro color
@@ -219,7 +219,7 @@ if (ficha) {
     }
     const aviso = $(".aviso", form);
     aviso.classList.toggle("error", !sumadas);
-    if (!sumadas) { aviso.textContent = "Falta la cantidad: escribila por talle o poné el total."; campos[0].focus(); return; }
+    if (!sumadas) { aviso.textContent = "Falta la cantidad: escribila por talle o poné el total."; form.total.focus(); return; }
     prefs[`${id}|${color}`] = { tec: datos.get("tec"), zonas: datos.getAll("zona"), equipo: campoEquipo ? equipo.trim() : "" };
     campos.forEach((i) => (i.value = ""));
     guardar(); actualizar();

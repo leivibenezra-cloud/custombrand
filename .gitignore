@@ -12,3 +12,4 @@ demo/
 node_modules/
 sitio/*.zip
 .cloudflare/
+__pycache__/

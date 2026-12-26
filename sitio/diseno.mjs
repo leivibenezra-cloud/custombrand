@@ -58,6 +58,11 @@ const PUERTAS = [
   ["col:tercer-tiempo", "", "Colecciones", "colecciones/", [["colecciones/tercer-tiempo/", "Tercer Tiempo"], ["colecciones/viento-sur/", "Viento Sur"], ["colecciones/esquina/", "Esquina"], ["colecciones/turno-noche/", "Turno Noche"], ["colecciones/", `Ver las ${COLECCIONES.length}`]]],
 ];
 
+export const laLista = () => `<div class="lista-marco"><div class="lista">
+<img src="/assets/campana/col-la-lista.jpg" width="1536" height="864" alt="Seis personas de espaldas con buzos negros iguales frente a una pared amarilla" fetchpriority="high">
+<ul class="espaldas" aria-hidden="true">${ESPALDAS.map(([n, num, x]) => `<li style="left:${x}%"><span class="del-equipo"></span><span class="apodo">${n}</span><b>${num}</b></li>`).join("")}</ul>
+</div></div>`;
+
 // La portada: cuatro fotos y, debajo de cada una, sus subcategorías. Los productos se ven adentro.
 export function inicio({ u, N, RUBROS, ruta }) {
   const foto = (n, foco) => n.startsWith("col:") ? arte(COLECCIONES.find((c) => c.slug === n.slice(4))) : `<span class="afiche con-foto"><img src="${ruta(n)}" width="1536" height="864" alt="" loading="lazy" decoding="async" style="object-position:${foco}"></span>`;
@@ -67,10 +72,7 @@ export function inicio({ u, N, RUBROS, ruta }) {
 <p>Por mayor, desde ${N.minimo} unidades por modelo. Envíos a toda la Argentina.</p>
 <p class="acciones"><a class="boton" href="${u("productos/")}">Ver productos</a><a class="enlace" href="${u("pedido/")}">Pedir presupuesto</a></p>
 <label class="equipo-tapa"><span>Escribí el nombre de tu equipo y miralo en las espaldas</span><input id="equipo-tapa" maxlength="14" placeholder="Los Halcones" autocomplete="off" spellcheck="false"></label></div>
-<div class="lista-marco"><div class="lista">
-<img src="/assets/campana/col-la-lista.jpg" width="1536" height="864" alt="Seis personas de espaldas con buzos negros iguales frente a una pared amarilla" fetchpriority="high">
-<ul class="espaldas" aria-hidden="true">${ESPALDAS.map(([n, num, x]) => `<li style="left:${x}%"><span class="del-equipo"></span><span class="apodo">${n}</span><b>${num}</b></li>`).join("")}</ul>
-</div></div></section>
+${laLista()}</section>
 
 <section class="ancho bloque" aria-labelledby="t-cats"><h2 id="t-cats" class="oculto">Categorías</h2><ul class="puertas">${puertas.join("")}</ul></section>
 
