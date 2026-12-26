@@ -68,7 +68,7 @@ export function inicio({ u, N, RUBROS, ruta }) {
   const foto = (n, foco) => n.startsWith("col:") ? arte(COLECCIONES.find((c) => c.slug === n.slice(4))) : `<span class="afiche con-foto"><img src="${ruta(n)}" width="1536" height="864" alt="${Object.values(FOTOS).find((f) => f[0] === n)?.[1] || ""}" loading="lazy" decoding="async" style="object-position:${foco}"></span>`;
   const puertas = PUERTAS.map(([n, foco, titulo, pagina, otras]) => `<li><a class="puerta" href="${u(pagina)}">${foto(n, foco)}<h3>${titulo}</h3></a><p class="subcategorias">${otras.map(([r, t]) => `<a href="${u(r || RUBROS[2].slug + "/")}">${t}</a>`).join("")}</p></li>`);
   return `<section class="tapa" aria-labelledby="t-tapa">
-<div class="tapa-texto"><h1 id="t-tapa">Indumentaria personalizada con tu logo para empresas, clubes y egresados</h1>
+<div class="tapa-texto"><h1 id="t-tapa">Indumentaria personalizada <span>con tu logo para empresas, clubes y egresados</span></h1>
 <p>Por mayor, desde ${N.minimo} unidades por modelo. Envíos a toda la Argentina.</p>
 <p class="acciones"><a class="boton" href="${u("productos/")}">Ver productos</a><a class="enlace" href="${u("pedido/")}">Pedir presupuesto</a></p>
 <label class="equipo-tapa"><span>Escribí el nombre de tu equipo y miralo en las espaldas</span><input id="equipo-tapa" maxlength="14" placeholder="Los Halcones" autocomplete="off" spellcheck="false"></label></div>

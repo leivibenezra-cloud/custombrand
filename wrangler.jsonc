@@ -3,7 +3,7 @@
   // El sitio publicado usa sitio/wrangler.jsonc.
   "name": "custombrand",
   "compatibility_date": "2026-12-01",
-  "build": { "command": "cd sitio && node armar.mjs --publicar && node revisar.mjs publicar" },
+  "build": { "command": "cd sitio && node armar.mjs --publicar --letras && node revisar.mjs publicar" },
   "assets": { "directory": "./sitio/publicar", "not_found_handling": "404-page" },
   "previews": {}
 }
