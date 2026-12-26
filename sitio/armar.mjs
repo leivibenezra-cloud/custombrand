@@ -245,6 +245,12 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
     const t = `${nombre} personalizad${/^(Campera|Remera|Gorra)/.test(nombre) ? "a" : "o"}`;
     return t.length > 38 ? t : `${t} con logo`;
   };
+  // La descripción de Google empieza con el nombre de la prenda, no con medio dato suelto
+  const descPrenda = (p, nombre) => {
+    const inicio = esChico(p) ? `${nombre}, con el escudo de tu colegio o club.` : /personalizad/.test(nombre) ? `${nombre} con tu logo.` : `${nombre} personalizad${/^(Campera|Remera|Gorra)/.test(nombre) ? "a" : "o"} con tu logo.`;
+    const base = `${inicio} ${p.corto} Por mayor desde ${N.minimo} unidades`;
+    return base.length <= 128 ? `${base}, envíos a toda la Argentina.` : `${base}.`;
+  };
   for (const p of PRENDAS) {
     const c = CATS[p.cat], nombre = nombreLargo(p), cols = coloresDe(p), fx = fichaDe(p);
     const tecnicas = fx.tecnicas.map((t) => TEC[t]).filter(Boolean), enColeccion = COLECCIONES.filter((x) => x.ids.some((i) => ID_BP[i] === p));
@@ -253,7 +259,7 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
     if (parecidas.length < 3) parecidas.push(...["canguro", "piluso", "bomber", "redondo"].map(porId).filter((x) => x !== p && !parecidas.includes(x)).slice(0, 4 - parecidas.length));
     pagina(`${c.slug}/${p.slug}/`, {
       titulo: `${tituloPrenda(p, nombre)} | CustomBrand`,
-      desc: `${p.corto} Personalizada con tu logo por mayor, mínimo habitual de ${N.minimo} unidades. Envíos a todo el país.`.replace("Personalizada", /^(Camper(a)|Remera|Gorra)/.test(p.nombre) ? "Personalizada" : "Personalizado"),
+      desc: descPrenda(p, nombre),
       foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina",
       cuerpo: `<div class="ancho ficha" data-prenda="${p.id}">
 <div class="galeria"><figure class="principal"${p.probador ? ` data-estampa="${ESTAMPA[p.probador].join(" ")}"` : ""}>${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>
