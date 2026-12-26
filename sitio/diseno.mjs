@@ -39,23 +39,36 @@ export const pie = ({ u, wa, N, CATS, RUBROS }) => `<footer class="pie"><div cla
 // La Lista: seis espaldas (imagen conceptual) con nombre y número puestos con HTML.
 // x = centro de cada espalda, en % del ancho de la foto.
 const ESPALDAS = [["Martu", 4, 6.3], ["Juani", 7, 23.4], ["Sofi", 10, 40.1], ["Cande", 1, 57.1], ["Toto", 9, 74.9], ["Agus", 5, 92]];
-// Categorías de la portada: [foto, nombre, dirección, nota]
-const ACCESOS = [
-  ["m-tomi", "Camperas", "camperas-personalizadas/"], ["m-cata", "Buzos", "buzos-personalizados/"], ["m-luz", "Remeras", "remeras-personalizadas/"],
-  ["m-nico", "Gorras", "gorras-y-pilusos-personalizados/"], ["p-k-sherpa", "Chicos", "camperas-para-chicos/"], ["basquet", "Deportiva", "ropa-deportiva-personalizada/", "Ideas"],
+// La misma foto está en la portada y arriba de la página a la que lleva.
+// categoría: [foto, descripción, foco en la portada, foco en la página]
+export const FOTOS = {
+  "camperas-personalizadas": ["colectivo", "Un hombre y una mujer con camperas bomber azul marino en un colectivo vacío", "86% 50%", "85% 40%"],
+  "buzos-personalizados": ["escalones", "Tres personas con buzos canguro celestes y pantalones grises en unos escalones de hormigón", "88% 50%", "90% 4%"],
+  "remeras-personalizadas": ["camioneta", "Un hombre y una mujer con remeras mostaza y gorras negras junto a una camioneta blanca", "38% 50%", "50% 60%"],
+  "gorras-y-pilusos-personalizados": ["m-nico", "Un hombre con gorra negra sentado frente a una persiana amarilla", "50% 10%", "50% 7%"],
+  "ropa-deportiva-personalizada": ["niebla", "Tres jugadores de fútbol con camisetas lisas y abrigos al hombro frente a un arco, con niebla", "18% 50%", "20% 0%"],
+  "ropa-de-trabajo-personalizada": ["oficio", "Una carpintera con camisa de trabajo verde oliva midiendo una madera", "38% 50%", "50% 40%"],
+  "merchandising-para-empresas": ["mesa-merch", "Buzo, remera, gorras, mochila, bufanda, medias, taza, botella, cuaderno y bolsa sobre fondo amarillo", "50% 50%", "50% 50%"],
+  "merchandising-para-eventos": ["evento", "Cuatro personas del equipo de un evento con remeras verdes iguales y cintas coral, junto al escenario", "42% 50%", "50% 50%"],
+};
+// Puertas de la portada: [categoría, nombre]
+const PUERTAS = [
+  ["camperas-personalizadas", "Camperas"], ["buzos-personalizados", "Buzos"], ["remeras-personalizadas", "Remeras"], ["gorras-y-pilusos-personalizados", "Gorras y pilusos"],
+  ["camperas-para-chicos", "Chicos"], ["ropa-deportiva-personalizada", "Deporte"], ["ropa-de-trabajo-personalizada", "Trabajo"], ["merchandising-para-empresas", "Merchandising"],
 ];
 
-// La portada orienta y lleva a cada sección. Los productos están en productos/.
-export function inicio({ u, N, PRENDAS, RUBROS, TECNICAS, preguntas, PREGUNTAS, img, esc }) {
-  const cabeza = (id, titulo, enlace, texto) => `<div class="seccion-cabeza"><h2 id="${id}">${titulo}</h2><a class="enlace" href="${u(enlace)}">${texto}</a></div>`;
-  const foto = (n, alt, foco) => `<img src="/assets/campana/${n}.jpg" width="1536" height="864" alt="${alt}" loading="lazy" decoding="async" style="object-position:${foco}">`;
-  const mundos = [
-    ["escalones", "Tres personas con buzos canguro celestes y pantalones grises en unos escalones de hormigón", "78% 50%", "Buzos para todo el grupo", "Canguro o cuello redondo, con tu logo.", "buzos-personalizados/", "Ver los buzos"],
-    ["niebla", "Tres jugadores de fútbol con camisetas lisas y abrigos al hombro frente a un arco, con niebla", "20% 50%", "Ropa para cada deporte", "Son ideas: te confirmamos qué se puede hacer.", "ropa-deportiva-personalizada/", "Ver las camisetas"],
-    ["mesa-merch", "Buzo, remera, gorras, mochila, bufanda, medias, taza, botella, cuaderno y bolsa sobre fondo amarillo", "50% 50%", "Bolsos, tazas y regalos", "Muchas son ideas: te confirmamos qué se puede hacer.", "productos/?estado=concepto", "Ver las ideas"],
-  ];
-  const grupos = [[RUBROS[0].nav, RUBROS[0].slug, "Los colores de la camiseta, en todos los talles"], [RUBROS[1].nav, RUBROS[1].slug, "Buzos y camperas con el escudo"], [RUBROS[2].nav, RUBROS[2].slug, "Uniformes, eventos y regalos"], ["Eventos", "merchandising-para-eventos", "Ideas para festivales y congresos"]];
+// La portada son fotos que llevan a cada página. Los productos se ven adentro.
+export function inicio({ u, N, CATS, PRENDAS, RUBROS, img, ruta, esc }) {
+  const cabeza = (id, titulo, enlace, texto) => `<div class="seccion-cabeza"><h2 id="${id}">${titulo}</h2>${enlace ? `<a class="enlace" href="${u(enlace)}">${texto}</a>` : ""}</div>`;
+  const puerta = (enlace, foto, titulo, texto) => `<li><a href="${u(enlace)}">${foto}<h3>${titulo}</h3><p>${texto}</p></a></li>`;
+  const recorte = (n, foco) => `<span class="afiche con-foto"><img src="${ruta(n)}" width="1536" height="864" alt="" loading="lazy" decoding="async" style="object-position:${foco}"></span>`;
+  const categorias = PUERTAS.map(([slug, nombre]) => {
+    const c = CATS.find((x) => x.slug === slug), n = PRENDAS.filter((p) => CATS[p.cat] === c).length;
+    return puerta(slug + "/", FOTOS[slug] ? recorte(FOTOS[slug][0], FOTOS[slug][2]) : `<span class="afiche con-foto">${img("p-k-sherpa", "", { chica: "(max-width: 900px) 50vw, 25vw" })}</span>`, nombre, n ? (n === 1 ? "1 disponible" : `${n} disponibles`) : "Ideas para consultar");
+  });
   const colecciones = ["tercer-tiempo", "viento-sur", "esquina", "turno-noche"].map((s) => COLECCIONES.find((c) => c.slug === s));
+  const grupos = [[RUBROS[0], "gol", "50% 50%", "Los colores de la camiseta"], [RUBROS[1], "paraguas", "42% 50%", "Buzos y camperas con el escudo"], [RUBROS[2], "cafe", "42% 50%", "Uniformes, eventos y regalos"], [{ nav: "Eventos", slug: "merchandising-para-eventos" }, "evento", "42% 50%", "Ideas para festivales y congresos"]];
+  const ayuda = [["como-comprar/", "Cómo comprar", "El pedido, paso a paso"], ["tecnicas-de-estampado/", "Técnicas", "Serigrafía, DTF, bordado y sublimación"], ["probador/", "Probar mi logo", "Subilo y miralo en la prenda"], ["preguntas-frecuentes/", "Preguntas frecuentes", "Mínimos, plazos y talles"]];
   return `<section class="tapa" aria-labelledby="t-tapa">
 <div class="tapa-texto"><h1 id="t-tapa">Ropa y merchandising personalizado para equipos, empresas y eventos</h1>
 <p>Solo por mayor. El mínimo habitual es de ${N.minimo} por modelo.</p>
@@ -66,22 +79,11 @@ export function inicio({ u, N, PRENDAS, RUBROS, TECNICAS, preguntas, PREGUNTAS, 
 <ul class="espaldas" aria-hidden="true">${ESPALDAS.map(([n, num, x]) => `<li style="left:${x}%"><span class="del-equipo"></span><span class="apodo">${n}</span><b>${num}</b></li>`).join("")}</ul>
 </div></div></section>
 
-<section class="ancho accesos" aria-labelledby="t-cats">${cabeza("t-cats", "Productos", "productos/", `Ver los ${PRENDAS.length} disponibles`)}
-<ul>${ACCESOS.map(([f, t, r, nota]) => `<li><a href="${u(r)}">${img(f, "")}<span>${t}${nota ? ` <small>${nota}</small>` : ""}</span></a></li>`).join("")}</ul></section>
+<section class="ancho bloque" aria-labelledby="t-cats">${cabeza("t-cats", "Productos", "productos/", "Ver todos")}<ul class="puertas">${categorias.join("")}</ul></section>
 
-<section class="ancho bloque" aria-labelledby="t-pasos"><div class="seccion-cabeza"><h2 id="t-pasos">Cómo se pide</h2><a class="enlace" href="${u("como-comprar/")}">Ver el paso a paso</a></div>
-<ol class="tres-pasos"><li><b>Elegís la prenda</b><span>Con el color, la técnica y los talles.</span></li><li><b>Pedís el presupuesto</b><span>Nos mandás la lista por WhatsApp. En el sitio no se compra ni se paga.</span></li><li><b>Confirmamos juntos</b><span>Diseño, talles y precio, antes de producir.</span></li></ol></section>
+<section class="ancho bloque" aria-labelledby="t-colec">${cabeza("t-colec", "Colecciones", "colecciones/", `Ver las ${COLECCIONES.length}`)}<ul class="puertas">${colecciones.map((c) => puerta(`colecciones/${c.slug}/`, arte(c), c.nombre, esc(c.bajada))).join("")}</ul></section>
 
-<section class="ancho bloque" aria-labelledby="t-mundos"><h2 id="t-mundos" class="oculto">Más para tu grupo</h2>
-<ul class="fichas-foto tres">${mundos.map(([f, alt, foco, t, d, r, e]) => `<li><a href="${u(r)}">${foto(f, alt, foco)}<h3>${t}</h3><p>${d}</p><span class="ir">${e}</span></a></li>`).join("")}</ul></section>
+<section class="ancho bloque" aria-labelledby="t-quien">${cabeza("t-quien", "Para quién")}<ul class="puertas">${grupos.map(([r, f, foco, d]) => puerta(r.slug + "/", recorte(f, foco), r.nav, d)).join("")}</ul></section>
 
-<section class="ancho bloque" aria-labelledby="t-colec">${cabeza("t-colec", "Colecciones", "colecciones/", `Ver las ${COLECCIONES.length}`)}
-<ul class="fichas-foto cuatro">${colecciones.map((c) => `<li><a href="${u(`colecciones/${c.slug}/`)}">${arte(c)}<h3>${c.nombre}</h3><p>${esc(c.bajada)}</p></a></li>`).join("")}</ul></section>
-
-<section class="ancho bloque" aria-labelledby="t-quien"><h2 id="t-quien">Para quién</h2>
-<ul class="grupos">${grupos.map(([n, s, d]) => `<li><a href="${u(s + "/")}"><h3>${n}</h3><p>${d}</p></a></li>`).join("")}</ul></section>
-
-<div class="ancho bloque ayuda-inicio">
-<section aria-labelledby="t-tec">${cabeza("t-tec", "Técnicas", "tecnicas-de-estampado/", "Comparar")}<ul class="tecnicas">${TECNICAS.map(([t, , p]) => `<li><b>${t}</b><span>${p}</span></li>`).join("")}</ul></section>
-<section aria-labelledby="t-dudas">${cabeza("t-dudas", "Antes de pedir", "preguntas-frecuentes/", "Ver todas las preguntas")}${preguntas(PREGUNTAS.slice(0, 4))}</section></div>`;
+<section class="ancho bloque" aria-labelledby="t-ayuda">${cabeza("t-ayuda", "Antes de pedir")}<ul class="grupos">${ayuda.map(([r, t, d]) => puerta(r, "", t, d)).join("")}</ul></section>`;
 }

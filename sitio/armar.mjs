@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { NEGOCIO as N, TALLES, CATEGORIAS, PRENDAS, RUBROS, TECNICAS, PASOS, PREGUNTAS, hex } from "./contenido.mjs";
-import { encabezado, inicio, pie } from "./diseno.mjs";
+import { encabezado, FOTOS, inicio, pie } from "./diseno.mjs";
 import { COLECCIONES, arte } from "./colecciones.mjs";
 import { EXTRA, FICHA_DISPONIBLES } from "./catalogo.mjs";
 
@@ -30,11 +30,9 @@ const fondo = (c) => {
 };
 // Imágenes: todas en assets/campana, conceptuales. Una por producto; los colores se siguen eligiendo aparte.
 const ruta = (n, suf = "") => `/assets/campana/${n}${suf}.jpg`;
-// Foto grande de las categorías que solo tienen ideas: [foto, descripción]
+// Segunda foto, después de los productos: [foto, descripción]
 const FOTO_CAT = {
   "ropa-deportiva-personalizada": ["voley", "Tres jugadoras de vóley con camisetas violeta y turquesa, una en pleno salto"],
-  "merchandising-para-eventos": ["evento", "Cuatro personas del equipo de un evento con remeras verdes iguales y cintas coral, junto al escenario"],
-  "ropa-de-trabajo-personalizada": ["oficio", "Una carpintera con camisa de trabajo verde oliva midiendo una madera"],
 };
 const MEDIDAS = { basquet: [1100, 1008], "col-primer-dia": [1200, 939], "taller-bordado": [1536, 1024], "taller-estampa": [1536, 1024], accesorios: [1536, 1024] };
 const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : [1536, 864]);
@@ -190,17 +188,18 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
   /* Categorías */
   CATS.forEach((c, i) => {
     const reales = PRENDAS.filter((p) => p.cat === i), ideas = extras.filter((p) => p.cat === i);
-    const campana = { 0: ["colectivo", "", "Un hombre y una mujer con camperas bomber azul marino en un colectivo vacío"], 1: ["mate", "", "Dos amigas con buzos verdes iguales tomando mate en la playa"], 2: ["camioneta", "", "Un hombre y una mujer con remeras mostaza y gorras negras junto a una camioneta blanca"], 3: ["accesorios", "esquina"] }[i];
+    // Primero la foto de la portada, después los productos. "medio" es una foto más entre medio.
+    const tapa = FOTOS[c.slug], medio = { 1: ["mate", "", "Dos amigas con buzos verdes iguales tomando mate en la playa"], 3: ["accesorios", "esquina"] }[i], campana = medio;
     const corte = reales.length > 4 ? 4 : reales.length;
     const col = campana && COLECCIONES.find((x) => x.slug === campana[1]);
     pagina(c.slug + "/", {
-      titulo: c.titulo, desc: c.desc, foto: c.foto, camino: [[c.nav]], indexar: reales.length > 0,
-      cuerpo: `<div class="ancho"><header class="titular"><h1>${c.h1}</h1><p>${esc(c.intro)}</p></header>
+      titulo: c.titulo, desc: c.desc, foto: tapa ? tapa[0] : c.foto, camino: [[c.nav]], indexar: reales.length > 0,
+      cuerpo: `${tapa ? `<header class="coleccion-tapa"><span class="afiche con-foto"><img src="${ruta(tapa[0])}" width="1536" height="864" alt="${esc(tapa[1])}" fetchpriority="high" style="object-position:${tapa[3]}"></span><div class="ancho"><h1>${c.h1}</h1><p class="bajada">${esc(c.intro)}</p></div></header><div class="ancho">` : `<div class="ancho"><header class="titular"><h1>${c.h1}</h1><p>${esc(c.intro)}</p></header>`}
 ${reales.length ? `${grilla(reales.slice(0, corte), "h2")}
 ${campana ? `<figure class="campana">${img(campana[0], campana[2] || `Colección ${col.nombre}`)}${col ? `<figcaption><a class="boton" href="${u(`colecciones/${col.slug}/`)}">Ver ${col.nombre}</a></figcaption>` : ""}</figure>` : ""}
 ${reales.length > corte ? grilla(reales.slice(corte), "h2") : ""}` : ""}
-${FOTO_CAT[c.slug] ? `<figure class="campana">${img(...FOTO_CAT[c.slug], { prioridad: true })}</figure>` : ""}
-${ideas.length ? `<section class="ideas-bloque${reales.length || FOTO_CAT[c.slug] ? "" : " solas"}"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(conFotoAntes(ideas), "h3")}</section>` : ""}</div>
+${ideas.length ? `<section class="ideas-bloque${reales.length ? "" : " solas"}"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(conFotoAntes(ideas), "h3")}</section>` : ""}
+${FOTO_CAT[c.slug] ? `<figure class="campana">${img(...FOTO_CAT[c.slug])}</figure>` : ""}</div>
 ${c.guia.length ? `<section class="guia"><div class="ancho guia-grilla">${c.guia.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}<div><h2>Cómo se hace el pedido</h2><p>El mínimo habitual es de ${N.minimo} unidades por modelo y la producción lleva hasta 20 días hábiles. <a href="${u("como-comprar/")}">Ver el paso a paso</a> o comparar las <a href="${u("tecnicas-de-estampado/")}">técnicas de estampado</a>.</p></div></div><p class="ancho chips-enlaces">Para quién: ${RUBROS.map((r) => `<a class="chip" href="${u(r.slug + "/")}">${r.nav}</a>`).join("")}</p></section>` : ""}
 ${cierre}`,
     });
