@@ -51,7 +51,7 @@ export const FOTOS = {
 };
 // Las cuatro fotos de la portada: [foto o colección, foco, título, página, subcategorías].
 const PUERTAS = [
-  ["colectivo", "85% 40%", "Ropa", "productos/", [["camperas-personalizadas/", "Camperas"], ["buzos-personalizados/", "Buzos"], ["remeras-personalizadas/", "Remeras"], ["gorras-y-pilusos-personalizados/", "Gorras"], ["camperas-para-chicos/", "Chicos"]]],
+  ["colectivo", "85% 40%", "Indumentaria", "productos/", [["camperas-personalizadas/", "Camperas"], ["buzos-personalizados/", "Buzos"], ["remeras-personalizadas/", "Remeras"], ["gorras-y-pilusos-personalizados/", "Gorras"], ["camperas-para-chicos/", "Chicos"]]],
   ["niebla", "20% 10%", "Deporte", "ropa-deportiva-personalizada/", [["camperas-para-clubes/", "Clubes"], ["ropa-para-colegios/", "Colegios"], ["banderas-bufandas-y-pins/", "Bufandas"]]],
   ["mesa-merch", "50% 50%", "Empresas y eventos", "merchandising-para-empresas/", [["", "Empresas"], ["merchandising-para-eventos/", "Eventos"], ["mochilas-y-bolsos-personalizados/", "Bolsos"]]],
   ["col:tercer-tiempo", "", "Colecciones", "colecciones/", [["colecciones/tercer-tiempo/", "Tercer Tiempo"], ["colecciones/viento-sur/", "Viento Sur"], ["colecciones/esquina/", "Esquina"], ["colecciones/turno-noche/", "Turno Noche"], ["colecciones/", `Ver las ${COLECCIONES.length}`]]],
