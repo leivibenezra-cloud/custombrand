@@ -8,6 +8,7 @@ for (const f of todas) {
   const h = fs.readFileSync(path.join(D, f), "utf8"), mal = (m) => malas.push(`${f}: ${m}`);
   const t = h.match(/<title>(.*?)<\/title>/)[1].replace(/&\w+;/g, "x"), d = h.match(/name="description" content="(.*?)"/)[1];
   
+  if (/por mayor|mayorista/i.test(h)) mal("dice «por mayor»: no va en ningún texto");
   if (t.length > 63) mal(`título de ${t.length}: ${t}`);
   if (!/404|pedido/.test(f) && (d.length < 70 || d.length > 165)) mal(`descripción de ${d.length}`);
   for (const [k, v] of [["título", t], ["descripción", d]]) { const c = k + v; if (vistos[c]) mal(`${k} repetido con ${vistos[c]}`); vistos[c] = f; }

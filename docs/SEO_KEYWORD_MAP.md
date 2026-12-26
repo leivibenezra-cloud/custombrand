@@ -1,5 +1,7 @@
 # Mapa de palabras clave
 
+> 27/12/2026: por pedido de la marca, el sitio ya no dice «por mayor» en ningún texto, título ni descripción. Las búsquedas con «por mayor» de esta tabla quedan solo como referencia; el mínimo se explica con «desde 25 unidades por modelo».
+
 Una intención principal por página. Las palabras salen del autocompletado de Google Argentina y de 36 sitios del rubro (`investigacion-google.md`). **No hay volúmenes de búsqueda**: hay que ajustar el mapa con Search Console.
 
 | Página | Principal | Secundarias | Intención |
