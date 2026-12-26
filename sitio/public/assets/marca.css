@@ -566,3 +566,10 @@ h3 { font-size: var(--t-h3); line-height: 1.1; }
 @media (min-width: 900px) { .tapa-texto { padding-block: 20px; } }
 @media (max-width: 699px) { .tiempos.pasos-cortos { gap: 16px; } .pasos-cortos li { display: grid; grid-template-columns: 40px 1fr; } .pasos-cortos li::before { grid-row: 1 / span 2; } .pasos-cortos h3 { margin-top: 2px; } }
 .numero { display: flex; align-items: center; min-height: 44px; }
+
+/* Pedido: WhatsApp manda, copiar acompaña y el mail queda como última opción */
+#enviar { min-height: 60px; border-color: #25d366; padding-inline: 32px; background: #25d366; color: var(--negro); font-size: 22px; } #enviar:hover { background: #1fbd5a; }
+.revisar .otra-via { margin-top: 4px; } .otra-via .enlace { font-size: inherit; font-weight: inherit; }
+@media (max-width: 599px) { #enviar { width: 100%; justify-content: center; } }
+/* Celular chico con prendas en la lista: el contador no empuja el botón del menú */
+@media (max-width: 374px) { .cabeza-fila, .cabeza-der { gap: 8px; } .cabeza-der a { gap: 4px; } .cabeza-der .cuenta { min-width: 20px; padding: 0 4px; font-size: 13px; line-height: 20px; } .abrir-menu { padding: 0 10px; } .cabeza-fila > a img { width: 58px; height: auto; } }

@@ -115,6 +115,18 @@ const servidor = http.createServer((q, r) => {
     ok((await grupos()).join() === `disponible ${total[0]} ${total[0]}` && (await p.textContent(".conteo")) === `${total[0]} modelos disponibles`, "Catálogo: arranca solo con los disponibles y la cuenta es la real", (await grupos()).join());
     await p.click(".ver-ideas button"); ok((await grupos()).length === 1 && (await grupos())[0].startsWith("a-confirmar"), "Catálogo: las ideas se ven aparte", (await grupos()).join());
     ok((await p.$$eval(".grupo-estado:not([data-grupo=disponible]) .tarjeta", (l) => l.length && l.every((t) => /A confirmar|Concepto/.test(t.textContent)))), "Catálogo: ninguna idea aparece sin su aviso");
+    // Los mismos números en los datos, los contadores, los filtros y las fichas
+    await p.goto(U + "productos/"); const mal = [], cuenta = () => p.$$eval(".tarjeta", (l) => l.filter((t) => t.getClientRects().length).length);
+    const datos = await p.evaluate(() => { const g = {}; for (const s of document.querySelectorAll(".grupo-estado")) g[s.dataset.grupo] = [...s.querySelectorAll(".tarjeta a")].map((a) => a.pathname); return g; });
+    const n = Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, new Set(v).size]));
+    const rotulos = await p.evaluate(() => Object.values(EXTRAS).reduce((g, x) => ((g[x.rotulo] = (g[x.rotulo] || 0) + 1), g), {}));
+    if (n.disponible !== total[0] || n["a-confirmar"] !== rotulos["A confirmar"] || n.concepto !== rotulos.Concepto || new Set(Object.values(datos).flat()).size !== total[0] + total[1]) mal.push(JSON.stringify([n, rotulos, total]));
+    for (const e of ["disponible", "a-confirmar", "concepto", ""]) { let suma = 0; for (const c of await p.$$eval("[name=tipo]", (l) => l.map((i) => i.value).filter(Boolean))) { await p.goto(`${U}productos/?estado=${e}&tipo=${encodeURIComponent(c)}`); suma += await cuenta(); } const debe = e ? n[e] : total[0] + total[1]; if (suma !== debe) mal.push(`${e || "todos"}: ${suma} en vez de ${debe}`); }
+    ok(!mal.length, `Catálogo: ${n.disponible} modelos, ${n["a-confirmar"]} ideas y ${n.concepto} conceptos en datos, grupos y filtros`, mal.join(" | "));
+    // Con prendas en la lista nada se sale de la pantalla
+    for (const w of [390, 375, 320]) { const q = await hoja(w, 700); await q.goto(U); await q.evaluate(() => localStorage.setItem("cb-pedido", JSON.stringify(Object.keys(PRENDAS).slice(0, 12).map((id) => ({ id, color: "Negro", talle: "M", n: 25 }))))); await q.goto(U + "pedido/");
+      const r = await q.evaluate(() => { const c = (s) => document.querySelector(s).getBoundingClientRect(), e = c("#enviar"); return { menu: c(".abrir-menu").right, cuenta: c(".cuenta").width, ancho: document.documentElement.scrollWidth, primero: e.width * e.height > 3 * c("#copiar").width * c("#copiar").height && c("#mail").top > e.bottom }; });
+      ok(r.menu <= w && r.cuenta > 0 && r.ancho <= w, `Lista con 12 modelos a ${w}px: el botón Menú entra entero`, JSON.stringify(r)); if (w === 390) ok(r.primero, "Pedido: WhatsApp es el botón principal", JSON.stringify(r)); }
     await p.goto(U + "indumentaria-para-empresas/"); ok(await p.$$eval(".tarjeta", (l) => l.length && l.every((t) => t.querySelector("img").offsetWidth === t.offsetWidth)), "Empresas: las fotos ocupan toda la tarjeta en el celular");
     const wa = async (r) => { await p.goto(U + r); return p.$$eval("a[href*='wa.me']", (l) => l.map((a) => decodeURIComponent(a.href))); };
     ok((await wa("ropa-para-colegios/")).some((h) => h.includes('en la web')), "WhatsApp: la consulta dice de qué página viene");
