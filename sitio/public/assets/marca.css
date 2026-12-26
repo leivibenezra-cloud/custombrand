@@ -221,6 +221,7 @@ body.menu-abierto { overflow: hidden; }
 .migas a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .campana { position: relative; margin: 48px calc(-1 * var(--lado)); }
 .campana img { width: 100%; height: clamp(360px, 46vw, 640px); object-fit: cover; }
+.campana img[src*="colectivo"] { object-position: 100% 50%; } .campana img[src*="camioneta"] { object-position: 60% 50%; }
 .campana figcaption { position: absolute; left: var(--lado); bottom: 16px; }
 .campana .boton { background: var(--amarillo); border-color: var(--amarillo); color: var(--negro); }
 .ideas-bloque { margin-top: var(--bloque); padding-top: 32px; border-top: 2px solid var(--negro); }
