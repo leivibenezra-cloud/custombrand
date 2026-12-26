@@ -206,7 +206,7 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
     const col = campana && COLECCIONES.find((x) => x.slug === campana[1]);
     pagina(c.slug + "/", {
       titulo: c.titulo, desc: c.desc, foto: tapa ? tapa[0] : c.foto, camino: [[c.nav]], indexar: reales.length > 0,
-      cuerpo: `${tapa ? `<header class="coleccion-tapa"><span class="afiche con-foto"><img src="${ruta(tapa[0])}" width="1536" height="864" alt="${esc(tapa[1])}" fetchpriority="high" style="object-position:${tapa[3]}"></span><div class="ancho"><h1>${c.h1}</h1><p class="bajada">${esc(c.intro)}</p></div></header><div class="ancho">` : `<div class="ancho"><header class="titular"><h1>${c.h1}</h1><p>${esc(c.intro)}</p></header>`}
+      cuerpo: `${tapa ? `<header class="coleccion-tapa"><span class="afiche con-foto"><img src="${ruta(tapa[0])}" width="1536" height="864" alt="${esc(tapa[1])}" fetchpriority="high" style="object-position:${tapa[2]}"></span><div class="ancho"><h1>${c.h1}</h1><p class="bajada">${esc(c.intro)}</p></div></header><div class="ancho">` : `<div class="ancho"><header class="titular"><h1>${c.h1}</h1><p>${esc(c.intro)}</p></header>`}
 ${reales.length ? `${grilla(reales.slice(0, corte), "h2")}
 ${campana ? `<figure class="campana">${img(campana[0], campana[2] || `Colección ${col.nombre}`)}${col ? `<figcaption><a class="boton" href="${u(`colecciones/${col.slug}/`)}">Ver ${col.nombre}</a></figcaption>` : ""}</figure>` : ""}
 ${reales.length > corte ? grilla(reales.slice(corte), "h2") : ""}` : ""}
