@@ -115,11 +115,11 @@ body.menu-abierto { overflow: hidden; }
 @media (max-width: 899px) { .tapa { display: flex; flex-direction: column; } .lista-marco { order: -1; } .equipo-tapa input { width: 100%; } }
 
 .seccion-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-bottom: 16px; }
-.accesos { padding-top: 24px; }
-.accesos ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
-.accesos a { display: block; text-decoration: none; }
-.accesos img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 12%; }
-.accesos span { display: block; margin-top: 8px; font-weight: 600; }
+.accesos { padding-top: 32px; }
+.accesos ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; }
+.accesos li a { display: block; text-decoration: none; }
+.accesos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 12%; }
+.accesos li span { display: block; margin-top: 8px; font-weight: 600; }
 .accesos small { font-weight: 400; font-size: 14px; color: var(--gris-texto); }
 .fichas-foto { display: grid; gap: 24px 16px; }
 .fichas-foto a { display: block; text-decoration: none; }
@@ -133,8 +133,9 @@ body.menu-abierto { overflow: hidden; }
 }
 .fichas-foto.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fichas-foto.cuatro .afiche { aspect-ratio: 4 / 5; }
-@media (hover: hover) { .accesos a:hover span, .fichas-foto a:hover h3, .grupos a:hover h3 { text-decoration: underline; } }
-@media (min-width: 700px) { .accesos ul { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; } .fichas-foto.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (hover: hover) { .accesos li a:hover span, .fichas-foto a:hover h3, .grupos a:hover h3 { text-decoration: underline; } }
+@media (min-width: 700px) { .accesos ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .fichas-foto.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .accesos ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .fichas-foto.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }

@@ -44,10 +44,9 @@ const ACCESOS = [
   ["m-tomi", "Camperas", "camperas-personalizadas/"], ["m-cata", "Buzos", "buzos-personalizados/"], ["m-luz", "Remeras", "remeras-personalizadas/"],
   ["m-nico", "Gorras", "gorras-y-pilusos-personalizados/"], ["p-k-sherpa", "Chicos", "camperas-para-chicos/"], ["basquet", "Deportiva", "ropa-deportiva-personalizada/", "Ideas"],
 ];
-const EN_PORTADA = ["canguro", "bomber", "remera", "gorra", "bitono", "redondo", "cire", "piluso"];
 
-// La portada funciona como la entrada de un catálogo: categorías, productos y después lo demás.
-export function inicio({ u, N, PRENDAS, RUBROS, TECNICAS, porId, grilla, preguntas, PREGUNTAS, extras, img, esc }) {
+// La portada orienta y lleva a cada sección. Los productos están en productos/.
+export function inicio({ u, N, PRENDAS, RUBROS, TECNICAS, preguntas, PREGUNTAS, img, esc }) {
   const cabeza = (id, titulo, enlace, texto) => `<div class="seccion-cabeza"><h2 id="${id}">${titulo}</h2><a class="enlace" href="${u(enlace)}">${texto}</a></div>`;
   const foto = (n, alt, foco) => `<img src="/assets/campana/${n}.jpg" width="1536" height="864" alt="${alt}" loading="lazy" decoding="async" style="object-position:${foco}">`;
   const mundos = [
@@ -67,18 +66,14 @@ export function inicio({ u, N, PRENDAS, RUBROS, TECNICAS, porId, grilla, pregunt
 <ul class="espaldas" aria-hidden="true">${ESPALDAS.map(([n, num, x]) => `<li style="left:${x}%"><span class="del-equipo"></span><span class="apodo">${n}</span><b>${num}</b></li>`).join("")}</ul>
 </div></div></section>
 
-<section class="ancho accesos" aria-labelledby="t-cats"><h2 id="t-cats" class="oculto">Categorías</h2>
+<section class="ancho accesos" aria-labelledby="t-cats">${cabeza("t-cats", "Productos", "productos/", `Ver los ${PRENDAS.length} disponibles`)}
 <ul>${ACCESOS.map(([f, t, r, nota]) => `<li><a href="${u(r)}">${img(f, "")}<span>${t}${nota ? ` <small>${nota}</small>` : ""}</span></a></li>`).join("")}</ul></section>
-
-<section class="ancho bloque" aria-labelledby="t-eleg">${cabeza("t-eleg", "Disponibles para pedir", "productos/", `Ver los ${PRENDAS.length}`)}${grilla(EN_PORTADA.map(porId))}</section>
 
 <section class="ancho bloque" aria-labelledby="t-pasos"><div class="seccion-cabeza"><h2 id="t-pasos">Cómo se pide</h2><a class="enlace" href="${u("como-comprar/")}">Ver el paso a paso</a></div>
 <ol class="tres-pasos"><li><b>Elegís la prenda</b><span>Con el color, la técnica y los talles.</span></li><li><b>Pedís el presupuesto</b><span>Nos mandás la lista por WhatsApp. En el sitio no se compra ni se paga.</span></li><li><b>Confirmamos juntos</b><span>Diseño, talles y precio, antes de producir.</span></li></ol></section>
 
 <section class="ancho bloque" aria-labelledby="t-mundos"><h2 id="t-mundos" class="oculto">Más para tu grupo</h2>
 <ul class="fichas-foto tres">${mundos.map(([f, alt, foco, t, d, r, e]) => `<li><a href="${u(r)}">${foto(f, alt, foco)}<h3>${t}</h3><p>${d}</p><span class="ir">${e}</span></a></li>`).join("")}</ul></section>
-
-<section class="ancho bloque" aria-labelledby="t-deporte">${cabeza("t-deporte", "Ideas para tu equipo", "ropa-deportiva-personalizada/", "Ver todas")}${grilla(["DE01", "DE06", "DE09", "DE10"].map((id) => extras.find((p) => p.id === id)))}</section>
 
 <section class="ancho bloque" aria-labelledby="t-colec">${cabeza("t-colec", "Colecciones", "colecciones/", `Ver las ${COLECCIONES.length}`)}
 <ul class="fichas-foto cuatro">${colecciones.map((c) => `<li><a href="${u(`colecciones/${c.slug}/`)}">${arte(c)}<h3>${c.nombre}</h3><p>${esc(c.bajada)}</p></a></li>`).join("")}</ul></section>
