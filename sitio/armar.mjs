@@ -13,7 +13,6 @@ import { EXTRA, FICHA_DISPONIBLES } from "./catalogo.mjs";
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const PUBLICAR = process.argv.includes("--publicar");
-const LETRAS = process.argv.includes("--letras"); // solo vistas previas: agrega el selector para comparar letras
 if (PUBLICAR && N.dominio.includes("example.com")) throw new Error("Falta el dominio real en contenido.mjs (NEGOCIO.dominio).");
 const SALIDA = path.join(RAIZ, PUBLICAR ? "publicar" : "dist");
 
@@ -175,8 +174,8 @@ ${PUBLICAR && indexar ? `<link rel="canonical" href="${canonica}">` : '<meta nam
 <meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}">${PUBLICAR ? `<meta property="og:url" content="${canonica}"><meta property="og:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg"><meta property="og:image:width" content="${medida(fotoOg)[0]}"><meta property="og:image:height" content="${medida(fotoOg)[1]}"><meta property="og:image:alt" content="${esc(titulo.split(" | ")[0])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titulo)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg">` : ""}
 <meta name="theme-color" content="#ffd400">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icono-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-${["special-gothic-latin-wght-normal.woff2", "special-gothic-condensed-one-latin-400-normal.woff2", "special-gothic-expanded-one-latin-400-normal.woff2"].map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join("\n")}
-<link rel="stylesheet" href="/assets/marca.css?v=${version("marca.css")}">${LETRAS ? `<script src="/assets/letras/selector.js?v=${version("letras/selector.js")}"></script>` : ""}
+${["shoulders-titulo.woff2", "archivo-texto.woff2"].map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join("\n")}
+<link rel="stylesheet" href="/assets/marca.css?v=${version("marca.css")}">
 ${datos.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": datos }).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body class="${clase}" data-base="${base}">
@@ -412,14 +411,6 @@ ${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p 
 fs.rmSync(SALIDA, { recursive: true, force: true });
 // Las fotos del sitio anterior quedan en public/ pero ya no se copian al sitio armado
 fs.cpSync(path.join(RAIZ, "public"), SALIDA, { recursive: true, filter: (f) => !/assets[\\/](fotos|recortes|prendas)$/.test(f) && !/campana[\\/].*\.jpg$/.test(f) });
-if (LETRAS) {
-  const de = path.join(RAIZ, "letras"), a = path.join(SALIDA, "assets/letras"), leer = (f) => fs.readFileSync(path.join(de, f), "utf8");
-  fs.mkdirSync(a, { recursive: true });
-  for (const f of fs.readdirSync(de).filter((x) => x.endsWith(".woff2"))) fs.copyFileSync(path.join(de, f), path.join(a, f));
-  const hojas = [1, 2, 3].map((n) => leer(`${n}.css`) + leer("comun.css"));
-  hojas.forEach((h, i) => fs.writeFileSync(path.join(a, `${i + 1}.css`), h));
-  fs.writeFileSync(path.join(a, "selector.js"), leer("selector.js").replace("${v}.css", "${v}.css?v=" + createHash("sha256").update(hojas.join("")).digest("hex").slice(0, 8)));
-}
 // Las direcciones de lo que espera foto llevan a su categoría. Es temporal (302) porque van a volver.
 fs.writeFileSync(path.join(SALIDA, "_redirects"), [
   ...sinFoto.map((p) => `/${CATS[p.cat].slug}/${p.slug}/ /${CATS[p.cat].publicada ? CATS[p.cat].slug : "productos"}/ 302`),

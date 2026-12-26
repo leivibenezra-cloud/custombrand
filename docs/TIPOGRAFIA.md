@@ -1,6 +1,6 @@
 # Auditoría de letras y tres propuestas
 
-26/12/2026. **Nada de esto está publicado.** Se compara en la vista previa: https://version-la-lista-g8h7su.custombrand.com.ar/?letra=1 (abajo a la izquierda: Hoy, 1, 2, 3).
+26/12/2026. **Se eligió la propuesta 3, Industrial.** Este documento guarda la comparación; las otras dos y el selector ya no están en el proyecto.
 
 ## Qué hay hoy
 | | Medido en 12 páginas |
@@ -31,13 +31,13 @@ Se vieron 13 combinaciones con títulos reales. Inter, Manrope y Space Grotesk e
 | Textos | Archivo 400 a 700 | Instrument Sans 400 a 600 | Archivo 400 a 700 |
 | Familias | 1 | 1 | 2 |
 | Peso | 37 KB | 42 KB | 37 KB |
-| Portada, compu / celular (1366 / 390) | 56 / 43 px | 71 / 52 px | 89 / 66 px |
+| Portada, compu / celular (1366 / 390) | 56 / 43 px | 71 / 52 px | 82 / 66 px |
 | Espacio entre letras en títulos | -4 % (portada -5 %) | -3,5 % (portada -4,5 %) | -1 % (portada -2 %) |
 | Interlineado de títulos | 0,98 | 1 | 0,92 |
 
 Comunes a las tres: una sola escala (`letras/comun.css`), 16 tamaños en vez de 26 en la propuesta 1, portada en dos niveles con el mismo texto y letra de reemplazo calculada. Mayúsculas solo en la 3, en las etiquetas de las cuatro fotos. Los campos para escribir el nombre ya eran en mayúsculas.
 
-## Recomendación: 1
+## Comparación (se había recomendado la 1)
 | | 1 | 2 | 3 |
 |---|---|---|---|
 | Portada | La más reconocible, y ocupa menos alto que hoy en el celular | Elegante, poca fuerza sobre el amarillo | Muy fuerte, ocupa más |
@@ -54,5 +54,7 @@ Costos de la 1: los títulos ocupan más ancho ("Buzo canguro con capucha" pasa 
 - Con las fuentes demoradas medio segundo, salto máximo en la 1: 0,031 a 390 px y 0,047 a 1366 px. Hoy: 0,231 y 0,161. Queda una página con 0,108 a 320 px.
 - `probar.cjs` 45 de 45 y `revisar.mjs` sin problemas.
 
-## Si se elige una
-Pasar sus reglas a `marca.css`, borrar las otras dos, el selector y las fuentes viejas (Graduate se queda, es la de las prendas), y precargar solo las dos nuevas.
+## Cómo quedó
+- Reglas y escala: final de `sitio/public/assets/marca.css`. Para cambiar un tamaño, tocar los valores `--t-…`, no cada pieza.
+- Fuentes: `shoulders-titulo.woff2` y `archivo-texto.woff2` en `sitio/public/fonts`, precargadas. Se rehacen con `herramientas/letras.py`.
+- Graduate se usa solo para los nombres sobre las prendas.

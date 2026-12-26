@@ -1,16 +1,17 @@
 /* CustomBrand. TRIBUNA: negro, amarillo, blanco. Tokens y reglas del Blueprint, capítulo 6. */
-@font-face { font-family: "Special Gothic"; src: url(/fonts/special-gothic-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: "Special Gothic Condensed"; src: url(/fonts/special-gothic-condensed-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Special Gothic Expanded"; src: url(/fonts/special-gothic-expanded-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Shoulders"; src: url(/fonts/shoulders-titulo.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Shoulders R"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"); font-weight: 400 900; size-adjust: 79.9%; ascent-override: 123.3%; descent-override: 26.8%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo Texto"; src: url(/fonts/archivo-texto.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Archivo Texto R"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"); font-weight: 400 700; size-adjust: 102.3%; ascent-override: 85.8%; descent-override: 20.5%; line-gap-override: 0%; }
 @font-face { font-family: "Graduate"; src: url(/fonts/graduate-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 
 :root {
   --negro: #000; --amarillo: #ffd400; --amarillo-hover: #e6bf00; --blanco: #fff;
   --gris-foto: #f2f2f2; --gris-texto: #5c5c5c; --gris-control: #767676; --gris-linea: #d9d9d9; --gris-sobre-negro: #b8b8b8;
   --error: #b3261e; --ok: #1b6b3a;
-  --texto: "Special Gothic", "Helvetica Neue", Arial, sans-serif;
-  --titulo: "Special Gothic Condensed", "Arial Narrow", sans-serif;
-  --display: "Special Gothic Expanded", "Arial Black", sans-serif;
+  --texto: "Archivo Texto", "Archivo Texto R", sans-serif;
+  --titulo: "Shoulders", "Shoulders R", sans-serif;
+  --display: var(--titulo);
   --lado: 16px; --bloque: 48px; --curva: cubic-bezier(.22, 1, .36, 1);
 }
 @media (min-width: 900px) { :root { --lado: 32px; --bloque: 72px; } }
@@ -491,3 +492,51 @@ main > .rubro-tapa:last-child { padding-bottom: 0; margin-bottom: var(--bloque);
 .vistas .ampliar { inset: 0; width: 100%; height: auto; background: none; border: 0; font-size: 0; }
 .aviso-linea { margin-top: 56px; }
 @media (max-width: 599px) { .grilla.de-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .de-tres .tarjeta :is(p, .muestras) { display: none; } .de-tres .tarjeta h3 { font-size: 15px; } }
+
+/* ---------- Letras: Big Shoulders para títulos, Archivo para leer. Todos los tamaños salen de esta escala. ---------- */
+:root { --t-numero: clamp(38px, 12.2vw, 116px); --t-colec: clamp(28px, 8.2vw, 34px);
+  --t-portada: clamp(52px, 17vw, 92px); --l-portada: .84; --aire-segunda: .85em; --e-portada: -.02em; --t-segunda: clamp(21px, 1.8vw, 32px); --g-segunda: 500;
+  --t-h1: clamp(46px, 5.2vw, 92px); --t-h2: clamp(34px, 3.4vw, 56px); --t-h3: clamp(24px, 2vw, 32px); --t-ficha: clamp(42px, 4.2vw, 68px); --t-puerta: clamp(24px, 2.2vw, 34px);
+  --l-titulo: .92; --e-titulo: -.01em; --t-sub: 18px; --t-cuerpo: 16px; --t-bajada: 18px; --t-chico: 14px; --t-rotulo: 13px; --t-campo: 24px;
+  --g-fuerte: 700; --g-medio: 600; --g-menu: 600; --f-tarjeta: 400 clamp(21px, 1.7vw, 26px)/1.02 var(--titulo); --e-tarjeta: 0; --f-boton: 400 21px/1.1 var(--titulo); --e-boton: .01em;
+}
+@media (min-width: 900px) { :root { --t-portada: clamp(52px, 6vw, 116px); --aire-segunda: .7em; } }
+.puerta h3 { text-transform: uppercase; }
+body { font-size: var(--t-cuerpo); line-height: 1.5; font-weight: 400; }
+h1, h2, h3, .titular h1, .detalle h1, .tapa-foto h1, .tapa-prendas h1, .tapa-curso h1, .rubro-tapa h1, .coleccion-tapa h1 { font-family: var(--titulo); font-weight: 400; letter-spacing: var(--e-titulo); }
+h1, .titular h1, .tapa-foto h1, .tapa-prendas h1, .rubro-tapa h1, .coleccion-tapa h1 { font-size: var(--t-h1); line-height: var(--l-titulo); }
+.tapa-curso h1 { font-size: var(--t-h1); line-height: var(--l-titulo); }
+.detalle h1 { font-size: var(--t-ficha); line-height: var(--l-titulo); }
+.titular h1, .detalle h1 { hyphens: manual; }
+.tapa-texto h1 { font-size: var(--t-portada); line-height: var(--l-portada); letter-spacing: var(--e-portada); }
+.tapa-texto h1 span { display: block; margin-top: .5em; font: var(--g-segunda) var(--t-segunda)/1.12 var(--texto); letter-spacing: -.02em; }
+h2, .colec-texto h2, .pano h2, .marca-cerca h2, .tecnicas h2, .otra-coleccion b, .pedido h2 { font-size: var(--t-h2); line-height: var(--l-titulo); letter-spacing: var(--e-titulo); }
+h3 { font-size: var(--t-h3); line-height: 1.1; }
+.puerta h3 { font-size: var(--t-puerta); line-height: 1.1; letter-spacing: var(--e-titulo); }
+/* Subtítulos dentro de textos: letra de lectura, un solo tamaño */
+.detalle h2, .guia h2, .texto-pagina section h2, .pasos h2, .mas h2, .tiempos h3, .lineas h3 { font: var(--g-fuerte) var(--t-sub)/1.3 var(--texto); letter-spacing: -.01em; }
+.preguntas summary { font-size: var(--t-sub); font-weight: var(--g-fuerte); letter-spacing: -.01em; }
+/* Tarjetas */
+.tarjeta :is(h2, h3) { font: var(--f-tarjeta); letter-spacing: var(--e-tarjeta); margin-top: 10px; }
+.d4 > :first-child > a > :is(h2, h3) { font: 400 var(--t-h2)/1.05 var(--titulo); letter-spacing: var(--e-titulo); }
+.sin .sin-foto :is(h2, h3) { font: 400 var(--t-h3)/1.05 var(--titulo); letter-spacing: var(--e-titulo); }
+/* Bajadas y textos chicos */
+.tapa-texto p, .tapa-foto p, .tapa-prendas p, .tapa-curso p, .rubro-tapa p, .titular p, .bajada, .coleccion-tapa .bajada, .colec-texto .bajada, .marca-cerca p, .tecnicas p, .puesto > div > p, .aviso-linea { font-size: var(--t-bajada); line-height: 1.45; }
+.tarjeta p, .muestras, .migas ol, .leyenda, .vistas figcaption, .minimo, .ficha-corta, .cuantas, .equipo-tapa, .aviso-fotos, .pie h2, .marca-cerca figcaption, .colec-texto .para, .error-campo { font-size: var(--t-chico); line-height: 1.45; }
+.rotulo, .sello, .puerta .sello, .menu small { font-size: var(--t-rotulo); font-weight: var(--g-medio); letter-spacing: .01em; }
+/* Menú y botones */
+.menu a, .menu summary, .cabeza-der a, .abrir-menu, .grupo-titulo { font-weight: var(--g-menu); letter-spacing: -.005em; }
+.panel ul a { font-weight: 400; }
+.boton, .wa-fijo, .menu.abierto .menu-pie .boton { font: var(--f-boton); letter-spacing: var(--e-boton); }
+.enlace, .campo, legend, .talles label, .total label, .nombre label { font-weight: var(--g-medio); }
+.pie .lema { letter-spacing: var(--e-titulo); }
+.equipo-tapa input, .nombre input { letter-spacing: 0; font-size: var(--t-campo); }
+@media (max-width: 599px) { .de-tres .tarjeta h3 { font-size: 14px; line-height: 1.2; } }
+.tapa-texto h1 span { margin-top: var(--aire-segunda, .5em); }
+.titular { gap: 14px; } .coleccion-tapa .bajada, .tapa-curso p, .tapa-foto p { margin-top: 14px; }
+.numero { font-size: var(--t-numero); letter-spacing: var(--e-titulo); }
+@media (max-width: 599px) { .colec-texto h2 { font-size: var(--t-colec); } }
+@media (max-width: 374px) { .cabeza-der a, .abrir-menu { font-size: 14px; } .cabeza-der { gap: 12px; } }
+@media (max-width: 374px) { .de-tres .tarjeta h3 { font-size: 12.5px; } }
+@media (min-width: 900px) and (max-width: 1599px) { .tapa-texto { gap: 10px; } .tapa-texto p { line-height: 1.35; } .equipo-tapa { margin-top: 4px; } }
+@media (min-width: 900px) and (max-width: 1279px) { :root { --t-portada: 5.2vw; --t-segunda: 19px; } .tapa-texto p { font-size: 16px; } }
