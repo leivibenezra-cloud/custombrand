@@ -29,7 +29,7 @@ ${GRUPOS.map((g) => ({ ...g, otras: g.otras?.filter((x) => cat(x).publicada) }))
 };
 
 export const pie = ({ u, wa, N, CATS, RUBROS }) => `<footer class="pie"><div class="ancho pie-grilla">
-<div><img class="logo-pie" src="/assets/logo-cb.png" width="653" height="362" alt="CustomBrand"><p class="lema">Hecho para ir juntos.</p><p>Indumentaria y merchandising personalizado por mayor. Buenos Aires, con envíos a todo el país.</p></div>
+<div><img class="logo-pie" src="/assets/logo-cb.png" width="653" height="362" alt="CustomBrand"><p class="lema">Hecho para ir juntos.</p><p>Indumentaria y merchandising personalizado. Buenos Aires, con envíos a todo el país.</p></div>
 <nav aria-label="Productos"><h2>Productos</h2>${CATS.filter((c) => c.disponibles).map((c) => `<a href="${u(c.slug + "/")}">${c.nav}</a>`).join("")}<a href="${u("productos/")}">Todos, con ideas</a></nav>
 <nav aria-label="Para quién"><h2>Para quién</h2>${RUBROS.map((r) => `<a href="${u(r.slug + "/")}">${r.nav}</a>`).join("")}<a href="${u("merchandising-para-eventos/")}">Eventos</a><a href="${u("colecciones/")}">Colecciones</a></nav>
 <nav aria-label="Ayuda"><h2>Ayuda</h2><a href="${u("como-comprar/")}">Cómo comprar</a><a href="${u("tecnicas-de-estampado/")}">Técnicas de estampado</a><a href="${u("probador/")}">Probar mi logo</a><a href="${u("preguntas-frecuentes/")}">Preguntas frecuentes</a><a href="${u("nosotros/")}">Nosotros</a><a href="${u("contacto/")}">Contacto</a></nav>
@@ -72,7 +72,7 @@ export function inicio({ u, N, ruta, wa }) {
   const puertas = PUERTAS.map(([n, foco, titulo, pagina, otras]) => `<li><a class="puerta" href="${u(pagina)}">${foto(n, foco)}<h3>${titulo}</h3></a><p class="subcategorias">${otras.map(([r, t]) => `<a href="${u(r)}">${t}</a>`).join("")}</p></li>`);
   return `<section class="tapa" aria-labelledby="t-tapa">
 <div class="tapa-texto"><h1 id="t-tapa">Indumentaria personalizada <span>con tu logo para empresas, clubes, colegios y egresados</span></h1>
-<p>Por mayor, desde <b>${N.minimo} unidades por modelo</b>. Envíos a toda la Argentina.</p>
+<p>Desde <b>${N.minimo} unidades por modelo</b>. Envíos a toda la Argentina.</p>
 <p class="acciones"><a class="boton" href="${u("productos/")}">Ver productos</a><a class="enlace" href="${wa("Hola CustomBrand, quiero hacer una consulta.")}" target="_blank" rel="noopener">Consultar por WhatsApp</a></p>
 </div>
 ${laLista()}
@@ -82,7 +82,7 @@ ${laLista()}
 
 <section class="ancho bloque" aria-labelledby="t-como"><h2 id="t-como">Cómo se pide</h2><p>Sin compra online: armás tu pedido y recibís el presupuesto por WhatsApp.</p><ol class="tiempos pasos-cortos">${[["Elegís", `Modelos, colores y cantidades. Desde ${N.minimo} unidades por modelo, con talles mezclados.`], ["Mandás la lista", "Tu pedido se arma como un mensaje y lo enviás por WhatsApp, con tu logo."], ["Recibís el presupuesto", "Te respondemos por WhatsApp. En el sitio no se paga nada."]].map(([t, x]) => `<li><h3>${t}</h3><p>${x}</p></li>`).join("")}</ol></section>
 
-<section class="ancho bloque dos-columnas" aria-labelledby="t-que"><div><h2 id="t-que">Indumentaria personalizada por mayor</h2></div>
+<section class="ancho bloque dos-columnas" aria-labelledby="t-que"><div><h2 id="t-que">Indumentaria personalizada con tu logo</h2></div>
 <div><p>Hacemos <a href="${u("camperas-personalizadas/")}">camperas personalizadas</a>, <a href="${u("buzos-personalizados/")}">buzos</a>, <a href="${u("remeras-personalizadas/")}">remeras</a> y <a href="${u("gorras-y-pilusos-personalizados/")}">gorras con tu logo</a> para uniformes de trabajo, clubes, colegios y promociones de egresados. Según la prenda, usamos <a href="${u("tecnicas-de-estampado/")}">bordado, serigrafía, DTF o sublimación</a>.</p>
 <p>Si no tenés el diseño, te ayudamos a crearlo. Atendemos en Buenos Aires y enviamos a todo el país. Antes de pedir, podés leer <a href="${u("como-comprar/")}">cómo comprar</a> y las <a href="${u("preguntas-frecuentes/")}">preguntas frecuentes</a>.</p></div></section>`;
 }

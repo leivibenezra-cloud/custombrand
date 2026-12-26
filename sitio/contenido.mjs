@@ -29,9 +29,9 @@ export const CATEGORIAS = [
   {
     faq: [["¿Cuántas camperas personalizadas tengo que pedir?", "El mínimo habitual es de 25 unidades por modelo, y dentro de esa cantidad podés mezclar talles y colores."], ["¿Hacen camperas bordadas con logo?", "Sí. En las camperas usamos bordado, en el pecho o en la espalda. Mandanos el logo y te decimos en qué tamaño queda mejor."], ["¿Y camperas estampadas?", "En nuestros modelos de campera el logo va bordado. Si buscás un estampado, lo hacemos en buzos y remeras con serigrafía o DTF."], ["¿Qué campera conviene para una empresa?", "La bomber es prolija para oficina y atención al público. Para trabajar afuera convienen el rompeviento o el anorak, y para el invierno, el camperón."], ["¿Cuánto tardan y hacen envíos?", "La producción lleva hasta 20 días hábiles, según la cantidad, y enviamos a todo el país por el transporte o correo que elijas."]],
     slug: "camperas-personalizadas", nav: "Camperas", h1: "Camperas personalizadas",
-    titulo: "Camperas personalizadas con logo por mayor | CustomBrand",
+    titulo: "Camperas personalizadas con tu logo | CustomBrand",
     desc: "Camperas personalizadas y bordadas para empresas, clubes y egresados: bomber, puffer, camperón y rompeviento. Desde 25 unidades, envíos a toda la Argentina.",
-    intro: "Camperas con tu logo bordado para empresas, clubes, colegios y egresados. Nueve modelos: bomber, puffer, camperón y rompevientos, por mayor desde 25 unidades.",
+    intro: "Camperas con tu logo bordado para empresas, clubes, colegios y egresados. Nueve modelos: bomber, puffer, camperón y rompevientos, desde 25 unidades.",
     portada: 27,
     guia: [
       ["Qué campera conviene para cada uso", "Para oficina y atención al público suele funcionar la bomber, que es prolija y no tiene capucha. Para trabajar o entrenar afuera convienen el rompeviento y el anorak, porque son livianos y secan rápido. Para el invierno, el camperón cubre más que una campera corta."],
@@ -42,8 +42,8 @@ export const CATEGORIAS = [
   {
     faq: [["¿Cuántos buzos personalizados tengo que pedir?", "El mínimo habitual es de 25 unidades por modelo, y dentro de esa cantidad podés mezclar talles y colores."], ["¿Con qué técnica estampan los buzos?", "Con serigrafía o DTF. La serigrafía rinde en cantidad y con pocos colores; el DTF permite muchos colores y detalles finos."], ["¿Hacen buzos de egresados?", "Sí. En la página de buzos y camperas de egresados están los modelos y cómo pedirlos."], ["¿Cuánto tardan y hacen envíos?", "La producción lleva hasta 20 días hábiles, según la cantidad, y enviamos a todo el país por el transporte o correo que elijas."]],
     slug: "buzos-personalizados", nav: "Buzos", h1: "Buzos personalizados",
-    titulo: "Buzos personalizados por mayor con logo | CustomBrand",
-    desc: "Buzos personalizados por mayor con tu logo: canguro, cuello redondo y largo con capucha, en frisa o rústico. Desde 25 unidades, envíos a toda la Argentina.",
+    titulo: "Buzos personalizados con tu logo | CustomBrand",
+    desc: "Buzos personalizados con tu logo: canguro, cuello redondo y largo con capucha, en frisa o rústico. Desde 25 unidades, envíos a toda la Argentina.",
     intro: "Buzos estampados con tu logo para empresas, egresados, equipos y grupos. Canguro, cuello redondo o largo con capucha, en frisa o rústico.",
     portada: 142,
     guia: [
@@ -54,8 +54,8 @@ export const CATEGORIAS = [
   {
     faq: [["¿Cuántas remeras personalizadas tengo que pedir?", "El mínimo habitual es de 25 unidades por modelo, y dentro de esa cantidad podés mezclar talles y colores."], ["¿Serigrafía, DTF o sublimación?", "Serigrafía para cantidad y pocos colores, DTF para diseños con muchos colores y sublimación para poliéster claro. Si nos mandás el logo, te recomendamos una."], ["¿Sirven como uniforme para una empresa?", "Sí. También se usan para eventos, promociones y equipos, con el logo en el pecho, en la espalda o en la manga."], ["¿Cuánto tardan y hacen envíos?", "La producción lleva hasta 20 días hábiles, según la cantidad, y enviamos a todo el país por el transporte o correo que elijas."]],
     slug: "remeras-personalizadas", nav: "Remeras", h1: "Remeras personalizadas",
-    titulo: "Remeras personalizadas por mayor con logo | CustomBrand",
-    desc: "Remeras estampadas con el logo de tu empresa, evento o equipo, en serigrafía, DTF o sublimación. Por mayor desde 25 unidades, envíos a toda la Argentina.",
+    titulo: "Remeras personalizadas con tu logo | CustomBrand",
+    desc: "Remeras estampadas con el logo de tu empresa, evento o equipo, en serigrafía, DTF o sublimación. Desde 25 unidades, envíos a toda la Argentina.",
     intro: "Remeras estampadas con tu logo para empresas, eventos y equipos. Elegís la tela, algodón o poliéster, y te ayudamos a elegir la técnica.",
     portada: 163,
     guia: [
@@ -67,9 +67,9 @@ export const CATEGORIAS = [
   {
     faq: [["¿Cuántas gorras personalizadas tengo que pedir?", "El mínimo habitual es de 25 unidades por modelo, y dentro de esa cantidad podés mezclar talles y colores."], ["¿Hacen gorras bordadas?", "Sí, con bordado directo o con parche bordado. También se pueden estampar."], ["¿Hacen pilusos con logo?", "Sí. El piluso lleva el logo bordado y queda bien visible al frente."], ["¿Cuánto tardan y hacen envíos?", "La producción lleva hasta 20 días hábiles, según la cantidad, y enviamos a todo el país por el transporte o correo que elijas."]],
     slug: "gorras-y-pilusos-personalizados", nav: "Gorras y pilusos", h1: "Gorras y pilusos personalizados",
-    titulo: "Gorras personalizadas y pilusos por mayor | CustomBrand",
-    desc: "Gorras personalizadas bordadas o estampadas con tu logo, pilusos y gorros de lana. Por mayor desde 25 unidades por modelo, envíos a toda la Argentina.",
-    intro: "Gorras personalizadas por mayor, bordadas o estampadas con tu logo. También pilusos y gorros de lana, para empresas, eventos y clubes.",
+    titulo: "Gorras y pilusos personalizados con logo | CustomBrand",
+    desc: "Gorras personalizadas bordadas o estampadas con tu logo, pilusos y gorros de lana. Desde 25 unidades por modelo, envíos a toda la Argentina.",
+    intro: "Gorras personalizadas, bordadas o estampadas con tu logo. También pilusos y gorros de lana, para empresas, eventos y clubes.",
     portada: 172,
     guia: [
       ["Gorra, piluso o gorro de lana", "La gorra con visera viene curva o plana y se usa todo el año. El piluso protege del sol y queda bien en eventos al aire libre. El gorro de lana es para el invierno, con el logo bordado en la vuelta."],
@@ -207,7 +207,7 @@ export const RUBROS = [
     desc: "Buzos, camperas y rompevientos con el escudo del colegio, en talles infantiles y de adulto. Pedidos desde 25 unidades por modelo.",
     intro: "Camperas escolares, rompevientos y buzos con el escudo del colegio, para alumnos, docentes y personal. Talles infantiles y de adulto, desde 25 unidades por modelo.",
     puntos: [["Un solo pedido, todos los talles", "El mínimo habitual es de 25 unidades por modelo y podés mezclar talles y colores dentro de esa cantidad."], ["Tabla de medidas", "Te la enviamos según la prenda que elijas, para que las familias puedan medir en casa."], ["Tiempo de entrega", "La producción lleva hasta 20 días hábiles. Si necesitás las prendas para una fecha, avisanos al consultar."]],
-    faq: [["¿Cuál es el pedido mínimo para un colegio?", "El mínimo habitual es de 25 unidades por modelo, con talles y colores mezclados. Trabajamos solo por mayor."], ["¿Hay talles para primaria y secundaria?", "Sí. Los modelos de chicos van del 6 al 14 y los de adulto, de S a XXL. Te enviamos la tabla de medidas de cada prenda."], ["¿El escudo va bordado o estampado?", "En las camperas y rompevientos, bordado. En los buzos y remeras, estampado con serigrafía o DTF."], ["¿Con cuánto tiempo conviene pedir?", "La producción lleva hasta 20 días hábiles. Sumale el envío y unos días para juntar los talles de las familias."], ["¿Hacen buzos de egresados?", "Sí. En la página de egresados están los modelos y cómo se arma el pedido del curso."]],
+    faq: [["¿Cuál es el pedido mínimo para un colegio?", "El mínimo habitual es de 25 unidades por modelo, con talles y colores mezclados."], ["¿Hay talles para primaria y secundaria?", "Sí. Los modelos de chicos van del 6 al 14 y los de adulto, de S a XXL. Te enviamos la tabla de medidas de cada prenda."], ["¿El escudo va bordado o estampado?", "En las camperas y rompevientos, bordado. En los buzos y remeras, estampado con serigrafía o DTF."], ["¿Con cuánto tiempo conviene pedir?", "La producción lleva hasta 20 días hábiles. Sumale el envío y unos días para juntar los talles de las familias."], ["¿Hacen buzos de egresados?", "Sí. En la página de egresados están los modelos y cómo se arma el pedido del curso."]],
     prendas: ["k-lisa", "k-abrigo", "canguro", "redondo", "k-sherpa", "k-bomber", "remera", "cire"],
   },
   {
@@ -247,7 +247,7 @@ export const PASOS = [
 ];
 
 export const PREGUNTAS = [
-  ["¿Cuál es el pedido mínimo?", "El mínimo habitual es de 25 unidades por modelo, y pueden ser de distintos talles y colores. Trabajamos solo por mayor."],
+  ["¿Cuál es el pedido mínimo?", "El mínimo habitual es de 25 unidades por modelo, y pueden ser de distintos talles y colores."],
   ["¿Cómo hago un pedido?", "Armás tu lista en el sitio y la enviás por WhatsApp. Ahí coordinamos el diseño, los talles y la entrega."],
   ["¿Puedo comprar o pagar en el sitio?", "No. El sitio sirve para armar tu lista y pedir el presupuesto. El pago se coordina después, por WhatsApp."],
   ["¿Puedo consultar sin tener todo definido?", "Sí. Contanos para qué es, cuántas personas son y la fecha, si tenés una. Te ayudamos a elegir la prenda y la técnica."],
