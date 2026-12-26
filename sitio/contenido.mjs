@@ -190,7 +190,7 @@ export const RUBROS = [
   {
     slug: "camperas-para-clubes", nav: "Clubes", h1: "Camperas personalizadas para clubes y equipos", portada: 119,
     titulo: "Camperas para clubes deportivos con escudo | CustomBrand",
-    desc: "Camperas, rompevientos y camperones con el escudo y los colores de tu club. Talles de chicos y adultos, desde 25 unidades por modelo.",
+    desc: "Camperas para clubes y equipos deportivos: rompevientos y camperones con el escudo y los colores del club. Talles de chicos y adultos, desde 25 unidades.",
     intro: "Vestí a jugadores, cuerpo técnico y familias con los mismos colores. Hacemos modelos con recortes para repetir los de la camiseta.",
     puntos: [["Los colores del club", "En el camperón con recortes elegís la combinación de tres colores. En el puffer y en el rompeviento se combinan dos."], ["De la escuelita a la primera", "Hay modelos en talles infantiles y de adulto, así todas las categorías salen a la cancha con el mismo escudo."], ["Escudo adelante y atrás", "Mandanos el escudo como lo tengas y lo adaptamos a la prenda."]],
     prendas: ["tricolor", "k-corte", "puffer", "rompeviento", "bitono", "k-bitono", "anorak", "piluso"],
