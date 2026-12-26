@@ -61,7 +61,7 @@ const ESTAMPA = { cire: [59, 36, 12], camperon: [58, 35, 12], anorak: [60, 47, 1
 
 /* ---------- Catálogo completo: disponibles + por confirmar + conceptos ---------- */
 const NUEVAS = [
-  ["ropa-deportiva-personalizada", "Deporte", "Ropa deportiva personalizada", "Camisetas, conjuntos y pecheras para equipos."],
+  ["ropa-deportiva-personalizada", "Deporte", "Indumentaria deportiva personalizada", "Camisetas, conjuntos y pecheras para equipos."],
   ["ropa-de-trabajo-personalizada", "Trabajo", "Ropa de trabajo personalizada", "Delantales, chalecos y pantalones para el turno."],
   ["medias-personalizadas", "Medias", "Medias personalizadas", "Medias con diseño propio para la calle y la cancha."],
   ["mochilas-y-bolsos-personalizados", "Bolsos", "Mochilas y bolsos personalizados", "Mochilas y bolsas de tela."],
@@ -167,14 +167,14 @@ ${pie(ctx)}
 
   const org = {
     "@type": "Organization", "@id": `${N.dominio}/#organizacion`, name: "CustomBrand", url: `${N.dominio}/`, logo: `${N.dominio}/assets/logo-cb.png`, email: N.email,
-    description: "Indumentaria personalizada por mayor para empresas, clubes y colegios.", areaServed: "AR",
+    description: "Indumentaria personalizada por mayor para empresas, clubes, colegios y egresados.", areaServed: "AR",
     contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: "+" + N.whatsapp, availableLanguage: "es" },
   };
 
   /* Inicio */
   pagina("", {
-    titulo: "Ropa y merchandising personalizado por mayor | CustomBrand",
-    desc: "Ropa y merchandising personalizado para equipos, empresas y eventos. Camperas, buzos, remeras y gorras con tu logo, por mayor y con envío a todo el país.",
+    titulo: "Indumentaria personalizada por mayor con logo | CustomBrand",
+    desc: "Camperas, buzos, remeras y gorras personalizadas con tu logo para empresas, clubes, colegios y egresados. Por mayor desde 25 unidades, envíos a toda la Argentina.",
     clase: "inicio", cuerpo: inicio(ctx),
     ld: [org, { "@type": "WebSite", name: "CustomBrand", url: `${N.dominio}/`, inLanguage: "es-AR", publisher: { "@id": org["@id"] } }],
   });
@@ -190,9 +190,9 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
 <div class="filtros-pie"><button type="button" class="boton ver-resultados">Ver productos</button><button type="reset" class="enlace">Quitar filtros</button></div></form></details>`;
   const todos = [...PRENDAS, ...extras];
   pagina("productos/", {
-    titulo: "Catálogo de ropa y merchandising por mayor | CustomBrand", camino: [["Productos"]],
-    desc: `${PRENDAS.length} prendas disponibles para personalizar y ${extras.length} ideas para consultar: camperas, buzos, remeras, gorras, ropa deportiva y más.`,
-    cuerpo: `<div class="ancho"><header class="titular"><h1>Productos</h1><p>${PRENDAS.length} disponibles y ${extras.length} ideas para consultar. El mínimo habitual es de ${N.minimo} unidades por modelo.</p></header>
+    titulo: "Catálogo de indumentaria personalizada por mayor | CustomBrand", camino: [["Productos"]],
+    desc: `${PRENDAS.length} prendas disponibles para personalizar y ${extras.length} ideas para consultar: camperas, buzos, remeras, gorras, indumentaria deportiva y más.`,
+    cuerpo: `<div class="ancho"><header class="titular"><h1>Indumentaria y productos personalizados</h1><p>${PRENDAS.length} disponibles y ${extras.length} ideas para consultar. El mínimo habitual es de ${N.minimo} unidades por modelo.</p></header>
 <div class="listado">${filtros(true)}<div><p class="conteo" aria-live="polite">${todos.length} productos</p>${grilla(todos, "h2", "")}<p class="vacio" hidden>No encontramos nada con esos filtros. Sacá alguno o contanos qué buscás.</p></div></div></div>`,
   });
 
@@ -214,7 +214,7 @@ ${prestadas.length ? `<section><h2 class="previa">Prendas disponibles para tu ev
 ${ideas.length ? `<section class="ideas-bloque${reales.length ? "" : " solas"}"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(ideas, "h3")}</section>` : ""}
 ${FOTO_CAT[c.slug] ? `<figure class="campana">${img(...FOTO_CAT[c.slug])}</figure>` : ""}</div>
 ${c.guia.length ? `<section class="guia"><div class="ancho guia-grilla">${c.guia.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}<div><h2>Cómo se hace el pedido</h2><p>El mínimo habitual es de ${N.minimo} unidades por modelo y la producción lleva hasta 20 días hábiles. <a href="${u("como-comprar/")}">Ver el paso a paso</a> o comparar las <a href="${u("tecnicas-de-estampado/")}">técnicas de estampado</a>.</p></div></div><p class="ancho chips-enlaces">Para quién: ${RUBROS.map((r) => `<a class="chip" href="${u(r.slug + "/")}">${r.nav}</a>`).join("")}</p></section>` : ""}
-${cierre}`,
+${c.faq ? `<section class="ancho bloque"><h2>Preguntas sobre ${c.nav.toLowerCase()}</h2>${preguntas(c.faq)}</section>` : ""}${cierre}`,
     });
   });
 
@@ -234,6 +234,12 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
   }
 
   /* Fichas */
+  const tituloPrenda = (p, nombre) => {
+    if (/personalizad/.test(nombre)) return `${nombre} con logo`;
+    if (esChico(p)) return nombre;
+    const t = `${nombre} personalizad${/^(Campera|Remera|Gorra)/.test(nombre) ? "a" : "o"}`;
+    return t.length > 38 ? t : `${t} con logo`;
+  };
   for (const p of PRENDAS) {
     const c = CATS[p.cat], nombre = nombreLargo(p), cols = coloresDe(p), fx = fichaDe(p);
     const tecnicas = fx.tecnicas.map((t) => TEC[t]).filter(Boolean), enColeccion = COLECCIONES.filter((x) => x.ids.some((i) => ID_BP[i] === p));
@@ -241,7 +247,7 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
     const parecidas = PRENDAS.filter((x) => x.cat === p.cat && x !== p).slice(0, 4);
     if (parecidas.length < 3) parecidas.push(...["canguro", "piluso", "bomber", "redondo"].map(porId).filter((x) => x !== p && !parecidas.includes(x)).slice(0, 4 - parecidas.length));
     pagina(`${c.slug}/${p.slug}/`, {
-      titulo: `${nombre}${/personalizad/.test(nombre) || esChico(p) ? "" : " con tu logo"} | CustomBrand`,
+      titulo: `${tituloPrenda(p, nombre)} | CustomBrand`,
       desc: `${p.corto} Personalizada con tu logo por mayor, mínimo habitual de ${N.minimo} unidades. Envíos a todo el país.`.replace("Personalizada", /^(Camper(a)|Remera|Gorra)/.test(p.nombre) ? "Personalizada" : "Personalizado"),
       foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina",
       cuerpo: `<div class="ancho ficha" data-prenda="${p.id}">
@@ -268,13 +274,13 @@ ${p.probador ? `<p class="otras"><a class="enlace" href="${u("probador/")}?prend
   }
 
   /* Rubros */
-  const FOTO_RUBRO = { "camperas-para-clubes": "gol", "ropa-para-colegios": "paraguas", "indumentaria-para-empresas": "cafe" };
+  const FOTO_RUBRO = { "camperas-para-clubes": "gol", "ropa-para-colegios": "paraguas", "indumentaria-para-empresas": "cafe", "buzos-de-egresados": "col-la-lista" };
   for (const r of RUBROS) pagina(r.slug + "/", {
     titulo: r.titulo, desc: r.desc, foto: FOTO_RUBRO[r.slug], camino: [[r.nav]],
     cuerpo: `<div class="ancho rubro-tapa s-${r.slug}"><div><h1>${r.h1}</h1><p>${esc(r.intro)}</p><p class="acciones"><a class="boton" href="#prendas">Ver prendas</a><a class="enlace" href="${wa(`Hola CustomBrand, busco indumentaria para: ${r.nav.toLowerCase()}.`)}">Consultar por WhatsApp</a></p></div><div class="kit">${img(FOTO_RUBRO[r.slug], `Prendas para ${r.nav.toLowerCase()}`, { prioridad: true })}</div></div>
 <section class="guia"><div class="ancho guia-grilla">${r.puntos.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}</div></section>
 <section class="ancho bloque" id="prendas"><h2>Prendas para ${r.nav.toLowerCase()}</h2>${grilla(r.prendas.map(porId))}<p class="chips-enlaces">Ver toda la categoría: ${[...new Set(r.prendas.map((x) => porId(x).cat))].map((i) => `<a class="chip" href="${u(CATS[i].slug + "/")}">${CATS[i].nav}</a>`).join("")}</p></section>
-<section class="ancho bloque"><h2>Preguntas antes de pedir</h2>${preguntas(PREGUNTAS.slice(0, 5))}</section>${cierre}`,
+<section class="ancho bloque"><h2>Preguntas antes de pedir</h2>${preguntas(r.faq || PREGUNTAS.slice(0, 5))}</section>${cierre}`,
   });
 
   /* Colecciones */
@@ -302,28 +308,28 @@ ${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p 
 
   /* Ayuda */
   pagina("tecnicas-de-estampado/", {
-    titulo: "Serigrafía, DTF, bordado o sublimación | CustomBrand", camino: [["Técnicas de estampado"]],
-    desc: "Qué es cada técnica, en qué prendas funciona y cuál conviene según tu logo, la cantidad y la tela.",
-    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Técnicas de estampado</h1><p>Hay cuatro formas de aplicar un logo. Cuál conviene depende de la tela, de los colores del diseño y de la cantidad.</p></header>
+    titulo: "Estampado y bordado: serigrafía, DTF y más | CustomBrand", camino: [["Técnicas de estampado"]],
+    desc: "Bordado, serigrafía, DTF y sublimación textil: qué es cada técnica, en qué prendas funciona y cuál conviene según tu logo, la cantidad y la tela.",
+    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Técnicas de estampado y bordado</h1><p>Hay cuatro formas de aplicar un logo. Cuál conviene depende de la tela, de los colores del diseño y de la cantidad.</p></header>
 <div class="tabla-marco"><table><caption class="oculto">Comparación de técnicas</caption><thead><tr><th scope="col">Técnica</th><th scope="col">Va bien en</th><th scope="col">Conviene para</th></tr></thead><tbody>${TECNICAS.map(([t, , p, c]) => `<tr><th scope="row">${t}</th><td>${p}</td><td>${c}</td></tr>`).join("")}</tbody></table></div>
 ${TECNICAS.map(([t, d]) => `<section><h2>${t}</h2><p>${d}</p></section>`).join("")}
 <section><h2>Qué archivo mandar</h2><p>Lo mejor es un archivo vectorial (AI, PDF o SVG). Si no lo tenés, mandanos la imagen más grande que encuentres y la revisamos.</p></section></div>${cierre}`,
   });
   pagina("como-comprar/", {
-    titulo: "Cómo comprar ropa personalizada por mayor | CustomBrand", camino: [["Cómo comprar"]],
-    desc: "Los cinco pasos para pedir ropa con tu logo: elegir prendas, enviar el diseño, confirmar talles, producción y entrega.",
-    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Cómo comprar</h1><p>Desde la primera consulta hasta que recibís la ropa.</p></header><ol class="pasos">${PASOS.map(([h, t]) => `<li><h2>${h}</h2><p>${esc(t)}</p></li>`).join("")}</ol><section class="ejemplo"><h2>Ejemplo de un pedido de ${N.minimo}</h2><p>No hace falta que sean todas iguales. Mientras sea el mismo modelo, mezclás talles y colores.</p><div class="tabla-marco"><table><caption>Campera ciré liviana</caption><thead><tr><th scope="col">Color</th>${["S", "M", "L", "XL"].map((t) => `<th scope="col">${t}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Rojo</th><td>3</td><td>6</td><td>4</td><td>2</td><td>15</td></tr><tr><th scope="row">Negro</th><td>2</td><td>4</td><td>3</td><td>1</td><td>10</td></tr></tbody><tfoot><tr><th scope="row" colspan="5">Unidades</th><td>25</td></tr></tfoot></table></div></section>
+    titulo: "Cómo comprar indumentaria personalizada | CustomBrand", camino: [["Cómo comprar"]],
+    desc: "Los cinco pasos para pedir indumentaria con tu logo: elegir prendas, enviar el diseño, confirmar talles, producción y entrega.",
+    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Cómo comprar</h1><p>Desde la primera consulta hasta que recibís el pedido.</p></header><ol class="pasos">${PASOS.map(([h, t]) => `<li><h2>${h}</h2><p>${esc(t)}</p></li>`).join("")}</ol><section class="ejemplo"><h2>Ejemplo de un pedido de ${N.minimo}</h2><p>No hace falta que sean todas iguales. Mientras sea el mismo modelo, mezclás talles y colores.</p><div class="tabla-marco"><table><caption>Campera ciré liviana</caption><thead><tr><th scope="col">Color</th>${["S", "M", "L", "XL"].map((t) => `<th scope="col">${t}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Rojo</th><td>3</td><td>6</td><td>4</td><td>2</td><td>15</td></tr><tr><th scope="row">Negro</th><td>2</td><td>4</td><td>3</td><td>1</td><td>10</td></tr></tbody><tfoot><tr><th scope="row" colspan="5">Unidades</th><td>25</td></tr></tfoot></table></div></section>
 <section><h2>Pagos</h2><p>Aceptamos transferencia bancaria y Mercado Pago. En pedidos grandes coordinamos una seña y el saldo contra entrega.</p></section></div>${cierre}`,
   });
   pagina("preguntas-frecuentes/", {
     titulo: "Preguntas frecuentes sobre pedidos | CustomBrand", camino: [["Preguntas frecuentes"]],
-    desc: "Mínimo de compra, plazos, talles, formas de pago, envíos y diseño: lo que conviene saber antes de pedir ropa personalizada.",
+    desc: "Mínimo de compra, plazos, talles, formas de pago, envíos y diseño: lo que conviene saber antes de pedir indumentaria personalizada.",
     cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Preguntas frecuentes</h1></header>${preguntas(PREGUNTAS)}</div>${cierre}`,
   });
   pagina("nosotros/", {
     titulo: "Quiénes somos | CustomBrand", camino: [["Nosotros"]],
     desc: "CustomBrand personaliza indumentaria para clubes, colegios, empresas y emprendimientos desde Buenos Aires.",
-    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Personalizamos ropa para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${u("contacto/")}">Contactarnos</a></p></div><div class="kit">${img("grupo", "Grupo de corredores con remeras iguales color coral, estirando en un parque", { prioridad: true })}</div></div>`,
+    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Indumentaria personalizada para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${u("contacto/")}">Contactarnos</a></p></div><div class="kit">${img("grupo", "Grupo de corredores con remeras iguales color coral, estirando en un parque", { prioridad: true })}</div></div>`,
   });
   pagina("contacto/", {
     titulo: "Contacto y presupuestos por WhatsApp | CustomBrand", camino: [["Contacto"]],
