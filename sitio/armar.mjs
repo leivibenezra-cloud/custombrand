@@ -174,7 +174,7 @@ ${PUBLICAR && indexar ? `<link rel="canonical" href="${canonica}">` : '<meta nam
 <meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}">${PUBLICAR ? `<meta property="og:url" content="${canonica}"><meta property="og:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg"><meta property="og:image:width" content="${medida(fotoOg)[0]}"><meta property="og:image:height" content="${medida(fotoOg)[1]}"><meta property="og:image:alt" content="${esc(titulo.split(" | ")[0])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titulo)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg">` : ""}
 <meta name="theme-color" content="#ffd400">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icono-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-${["special-gothic-latin-wght-normal.woff2", "special-gothic-condensed-one-latin-400-normal.woff2", "special-gothic-expanded-one-latin-400-normal.woff2"].map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join("\n")}
+${["shoulders-titulo.woff2", "archivo-texto.woff2"].map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join("\n")}
 <link rel="stylesheet" href="/assets/marca.css?v=${version("marca.css")}">
 ${datos.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": datos }).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
