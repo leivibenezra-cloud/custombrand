@@ -52,3 +52,7 @@ cd sitio; node armar.mjs; node revisar.mjs
 - [ ] צילומים אמיתיים של המוצרים, כשיהיו.
 - [ ] עמוד פרטיות (טקסט מהעסק).
 - [ ] עדיין לא נבנה מה-Blueprint: סרגל קנייה קבוע בנייד, מונה "2 de 6" בגלריה, תת-קטגוריות, איורי מיקום הדפסה.
+
+## Aspecto estilo Apple (2026-12-26)
+- El dueño aprobó reemplazar Big Shoulders y Archivo por la letra del sistema, y el amarillo a pantalla completa por superficies claras. El aspecto está en la última sección de `sitio/public/assets/marca.css`.
+- `TIPOGRAFIA.md` queda como historial. Falta probar en un iPhone y un Android reales.

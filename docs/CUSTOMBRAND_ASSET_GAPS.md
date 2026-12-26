@@ -20,11 +20,13 @@ Los demás colores que no son el de la imagen original son **simulados** con `si
 
 **Vistas.** Ninguna prenda tiene espalda ni detalle propio. Solo la bomber, la remera y la gorra tienen una segunda vista (puesta). Para cada prenda hacen falta: frente, espalda, detalle de tela y una estampa o bordado terminado.
 
-**La imagen no coincide con el texto.** Decidir cuál manda:
+**La imagen no coincide con el texto.** Decidir cuál manda. La ficha ya avisa que la imagen no es exacta. Lista de fotos por sacar: `FOTOS_NECESARIAS.md`.
 
 - Campera rompeviento unisex: el texto habla de un canesú de otro color y la imagen es lisa.
 - Rompeviento bomber con corte de color para chicos: el texto dice canesú blanco y la imagen tiene una franja en diagonal.
 - Camperón bitono matelaseado para chicos: el texto dice hombros blancos y la imagen los muestra azules.
+- Camperón bitono con capucha: el texto dice largo y con franjas; la imagen es más corta y lleva el color en los hombros.
+- Rompeviento bomber bicolor para chicos: el texto dice capucha con cordones y en la imagen no se ve.
 - Gorra con visera: no tiene lista de colores.
 - Remera unisex: solo figura el blanco.
 
