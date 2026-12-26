@@ -17,9 +17,11 @@ Consultas tomadas del autocompletado de Google Argentina (muestra qué se escrib
 | `/buzos-personalizados/` | buzos personalizados |
 | `/remeras-personalizadas/` | remeras personalizadas por mayor |
 | `/gorras-y-pilusos-personalizados/` | gorras personalizadas, pilusos personalizados |
-| `/indumentaria-para-empresas/` | camperas para empresas con logo |
-| `/camperas-para-clubes/` | camperas para clubes deportivos |
+| `/indumentaria-para-empresas/` | uniformes para empresas, indumentaria corporativa, camperas para empresas con logo |
+| `/camperas-para-clubes/` | camperas para clubes deportivos, camperas para equipos |
 | `/ropa-para-colegios/` | buzos para colegios |
+
+Fichas de prenda: "<prenda> personalizada con logo" (por ejemplo "campera bomber personalizada"). Lo arman `tituloPrenda` y `descPrenda` en `armar.mjs`.
 
 Pendiente de confirmar: camperas de egresados (es muy buscado; solo conviene la página si el negocio las hace).
 

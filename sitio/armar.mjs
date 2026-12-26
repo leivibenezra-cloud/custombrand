@@ -39,6 +39,19 @@ const FOTO_CAT = {
 const MEDIDAS = { basquet: [1100, 1008], "col-primer-dia": [1200, 939], "taller-bordado": [1536, 1024], "taller-estampa": [1536, 1024], accesorios: [1536, 1024] };
 const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : [1536, 864]);
 const portada = (p) => `p-${p.id}`;
+// "personalizada" o "personalizado" según la prenda
+const personalizad = (p) => (/^(Camper(a)|Remera|Gorra)/.test(p.nombre) ? "personalizada" : "personalizado");
+const tituloPrenda = (p, nombre) => {
+  if (esChico(p)) return `${nombre} | CustomBrand`;
+  if (/personalizad/.test(nombre)) return `${nombre} con logo | CustomBrand`;
+  const largo = `${nombre} ${personalizad(p)} con logo | CustomBrand`;
+  return largo.length <= 60 ? largo : `${nombre} ${personalizad(p)} | CustomBrand`;
+};
+const descPrenda = (p, nombre) => {
+  const inicio = esChico(p) ? `${nombre}, con el escudo de tu colegio o club.` : `${nombre}${/personalizad/.test(nombre) ? "" : ` ${personalizad(p)}`} con tu logo.`;
+  const base = `${inicio} ${p.corto} Por mayor, desde ${N.minimo} unidades`;
+  return base.length <= 130 ? `${base}, con envío a todo el país.` : `${base}.`;
+};
 const PORTADA = { bomber: 21, puffer: 29, cire: 39, camperon: 46, "camperon-largo": 76, rompeviento: 53, bitono: 61, tricolor: 69, anorak: 85, canguro: 157, redondo: 0, largo: 152, remera: 164, piluso: 172, gorra: 169, beanie: 171, "k-corte": 121, "k-lisa": 135, "k-bomber": 128, "k-abrigo": 93, "k-bitono": 102, "k-sherpa": 109 };
 const slugColor = (c) => (c === "Azul marino" ? "marino" : c.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/g, "-"));
 const hayFoto = (n) => (fs.existsSync(new URL(`./public${ruta(n)}`, import.meta.url)) ? n : null);
@@ -164,7 +177,7 @@ ${pie(ctx)}
 
   /* Inicio */
   pagina("", {
-    titulo: "Ropa y merchandising personalizado por mayor | CustomBrand",
+    titulo: "Ropa personalizada por mayor en Argentina | CustomBrand",
     desc: "Ropa y merchandising personalizado para equipos, empresas y eventos. Camperas, buzos, remeras y gorras con tu logo, por mayor y con envío a todo el país.",
     clase: "inicio", cuerpo: inicio(ctx),
     ld: [org, { "@type": "WebSite", name: "CustomBrand", url: `${N.dominio}/`, inLanguage: "es-AR", publisher: { "@id": org["@id"] } }],
@@ -229,8 +242,9 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
     const parecidas = PRENDAS.filter((x) => x.cat === p.cat && x !== p).slice(0, 4);
     if (parecidas.length < 3) parecidas.push(...["canguro", "piluso", "bomber", "redondo"].map(porId).filter((x) => x !== p && !parecidas.includes(x)).slice(0, 4 - parecidas.length));
     pagina(`${c.slug}/${p.slug}/`, {
-      titulo: `${nombre}${/personalizad/.test(nombre) || esChico(p) ? "" : " con tu logo"} | CustomBrand`,
-      desc: `${p.corto} Personalizada con tu logo por mayor, mínimo habitual de ${N.minimo} unidades. Envíos a todo el país.`.replace("Personalizada", /^(Camper(a)|Remera|Gorra)/.test(p.nombre) ? "Personalizada" : "Personalizado"),
+      // Google: "campera bomber personalizada" se busca más que "con tu logo". Si el título queda largo, va sin "con logo".
+      titulo: tituloPrenda(p, nombre),
+      desc: descPrenda(p, nombre),
       foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina",
       cuerpo: `<div class="ancho ficha" data-prenda="${p.id}">
 <div class="galeria"><figure class="principal"${p.probador ? ` data-estampa="${ESTAMPA[p.probador].join(" ")}"` : ""}>${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>

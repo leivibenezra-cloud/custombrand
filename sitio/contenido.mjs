@@ -40,7 +40,7 @@ export const CATEGORIAS = [
   {
     slug: "buzos-personalizados", nav: "Buzos", h1: "Buzos personalizados",
     titulo: "Buzos personalizados con tu logo por mayor | CustomBrand",
-    desc: "Buzos canguro, cuello redondo y largos con capucha, en frisa o rústico. Estampados con tu logo desde 25 unidades.",
+    desc: "Buzos personalizados canguro, cuello redondo y largos con capucha, en frisa o rústico, con tu logo estampado o bordado. Desde 25 unidades.",
     intro: "Canguro, cuello redondo o largo con capucha. Todos son unisex y los podés pedir en frisa o en rústico.",
     portada: 142,
     guia: [
@@ -51,7 +51,7 @@ export const CATEGORIAS = [
   {
     slug: "remeras-personalizadas", nav: "Remeras", h1: "Remeras personalizadas",
     titulo: "Remeras personalizadas por mayor con tu logo | CustomBrand",
-    desc: "Remeras unisex de algodón o poliéster con tu diseño en serigrafía o DTF. Pedidos por mayor desde 25 unidades.",
+    desc: "Remeras estampadas con tu logo: unisex, de algodón o poliéster, en serigrafía o DTF. Pedidos por mayor desde 25 unidades, envío a todo el país.",
     intro: "Remera unisex con tu diseño adelante, atrás o en los dos lados. Elegís la tela, algodón o poliéster, y te ayudamos a elegir la técnica.",
     portada: 163,
     guia: [
@@ -184,8 +184,8 @@ export const PRENDAS = [
 export const RUBROS = [
   {
     slug: "camperas-para-clubes", nav: "Clubes", h1: "Camperas para clubes y equipos", portada: 119,
-    titulo: "Camperas para clubes deportivos con escudo | CustomBrand",
-    desc: "Camperas, rompevientos y camperones con el escudo y los colores de tu club. Talles de chicos y adultos, desde 25 unidades por modelo.",
+    titulo: "Camperas para clubes y equipos con escudo | CustomBrand",
+    desc: "Camperas para clubes deportivos y equipos: rompevientos y camperones con el escudo y los colores del club. Talles de chicos y adultos, desde 25 unidades.",
     intro: "Vestí a jugadores, cuerpo técnico y familias con los mismos colores. Hacemos modelos con recortes para repetir los de la camiseta.",
     puntos: [["Los colores del club", "En el camperón con recortes elegís la combinación de tres colores. En el puffer y en el rompeviento se combinan dos."], ["De la escuelita a la primera", "Hay modelos en talles infantiles y de adulto, así todas las categorías salen a la cancha con el mismo escudo."], ["Escudo adelante y atrás", "Mandanos el escudo como lo tengas y lo adaptamos a la prenda."]],
     prendas: ["tricolor", "k-corte", "puffer", "rompeviento", "bitono", "k-bitono", "anorak", "piluso"],
@@ -199,9 +199,9 @@ export const RUBROS = [
     prendas: ["k-lisa", "k-abrigo", "canguro", "redondo", "k-sherpa", "k-bomber", "remera", "cire"],
   },
   {
-    slug: "indumentaria-para-empresas", nav: "Empresas", h1: "Indumentaria personalizada para empresas", portada: 24,
-    titulo: "Camperas e indumentaria con logo para empresas | CustomBrand",
-    desc: "Camperas, buzos, remeras y gorras con el logo de tu empresa para uniformes, eventos y regalos. Desde 25 unidades, con envío a todo el país.",
+    slug: "indumentaria-para-empresas", nav: "Empresas", h1: "Uniformes e indumentaria corporativa para empresas", portada: 24,
+    titulo: "Uniformes e indumentaria con logo para empresas | CustomBrand",
+    desc: "Indumentaria corporativa con el logo de tu empresa: camperas, buzos, remeras y gorras para uniformes, eventos y regalos. Desde 25 unidades.",
     intro: "Uniformes para el equipo, ropa para eventos y regalos para clientes, con tu logo aplicado igual en todas las prendas.",
     puntos: [["Prendas para cada puesto", "Bomber para atención al público, anorak o rompeviento para el trabajo afuera y remeras para eventos."], ["El logo, bien aplicado", "Según la prenda usamos bordado, serigrafía, DTF o sublimación. Te decimos cuál conviene antes de producir."], ["Pagos", "Transferencia bancaria o Mercado Pago. En pedidos grandes coordinamos seña y saldo contra entrega."]],
     prendas: ["bomber", "camperon", "cire", "redondo", "remera", "gorra", "anorak", "beanie"],
