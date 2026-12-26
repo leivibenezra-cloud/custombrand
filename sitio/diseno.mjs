@@ -34,7 +34,8 @@ export const pie = ({ u, wa, N, CATS, RUBROS }) => `<footer class="pie"><div cla
 <nav aria-label="Para quién"><h2>Para quién</h2>${RUBROS.map((r) => `<a href="${u(r.slug + "/")}">${r.nav}</a>`).join("")}<a href="${u("merchandising-para-eventos/")}">Eventos</a><a href="${u("colecciones/")}">Colecciones</a></nav>
 <nav aria-label="Ayuda"><h2>Ayuda</h2><a href="${u("como-comprar/")}">Cómo comprar</a><a href="${u("tecnicas-de-estampado/")}">Técnicas de estampado</a><a href="${u("probador/")}">Probar mi logo</a><a href="${u("preguntas-frecuentes/")}">Preguntas frecuentes</a><a href="${u("nosotros/")}">Nosotros</a><a href="${u("contacto/")}">Contacto</a></nav>
 <div><h2>Contacto</h2><a href="${wa("Hola CustomBrand, quiero hacer una consulta.")}">WhatsApp ${N.whatsappVisible}</a><a href="mailto:${N.email}">${N.email}</a><a href="https://www.instagram.com/${N.instagram}/">@${N.instagram}</a><p>Lunes a jueves de 10 a 18<br>Viernes de 10 a 14</p></div>
-</div><p class="ancho aviso-fotos">Imágenes ilustrativas. El producto final puede variar.</p></footer>`;
+</div><p class="ancho aviso-fotos">Imágenes ilustrativas. El producto final puede variar.</p></footer>
+<a class="wa-fijo" href="${wa("Hola CustomBrand, quiero hacer una consulta.")}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>`;
 
 // La Lista: seis espaldas (imagen conceptual) con nombre y número puestos con HTML.
 // x = centro de cada espalda, en % del ancho de la foto.

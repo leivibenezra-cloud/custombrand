@@ -33,3 +33,22 @@ Presupuesto aparece en 26 y WhatsApp en 23. "Colección" casi no se usa como pal
 
 ## Sitios comparados
 remanija, altarotura, imprenet, pda, promoempre, littleblue, dropgraduation, goar, mdegresados, zetaegresados, followme, plotter7, pormayorventas, tulogoenremeras, estampame, tiendamucher, franksrl, personalizadostextiles, lycpersonalizadas, loguideas, galadesign, merchiamo, merch7am, fullmerch, bearteam, arindumentaria, points, hausenn, crewargentina, bandonargentina, kaktus, lepuk, estampado.ar, pimpari, emeindumentaria, rgsindumentaria.
+
+## Comparación de diseño y tipografía
+Medido en la portada de 35 de los 36 sitios (franksrl no cargó), a 1366 y 390 px de ancho. Los valores son medianas.
+
+| | Los 35 sitios | CustomBrand antes | CustomBrand ahora |
+|---|---|---|---|
+| Título principal, compu | 63 px (de 34 a 123) | 52 px | 55 px, hasta 68 |
+| Título principal, celular | 36,5 px (de 28 a 62) | 34 px | 40 px |
+| Texto | 15 px | 17 px | 17 px |
+| Interlineado del título | 1 | 1 | 0,98 |
+| Largo de la portada, compu | 6.015 px | 2.360 px | 2.344 px |
+| Botón fijo de WhatsApp | 26 de 35 | no | sí |
+| Presupuesto o contacto en la primera pantalla | 21 de 35 | sí | sí |
+
+- Letra: casi todos usan sans serif gruesa. Se repiten Montserrat, Poppins, Oswald y Barlow Condensed. Special Gothic Condensed es de esa familia de estilo y no la usa ninguno.
+- Mayúsculas: 14 de 27 títulos. No se copiaron: en minúscula se lee mejor un título largo.
+- Botones: 15 de 31 redondos, 9 con esquinas suaves, 7 rectos. Los nuestros son rectos, igual que las fotos.
+- Color: muchos fondos oscuros, azules y verdes. El amarillo pleno de la portada nos distingue.
+- Lo que tienen otros y a nosotros nos falta: fotos de trabajos reales, clientes, opiniones y precios orientativos. Hace falta material real.

@@ -333,3 +333,12 @@ if (form) {
   };
   dibujar();
 }
+
+/* En el celular, el WhatsApp fijo aparece después de la primera pantalla para no tapar los botones */
+(() => {
+  const fijo = document.querySelector(".wa-fijo");
+  if (!fijo) return;
+  const ver = () => fijo.classList.toggle("espera", scrollY < innerHeight * 0.6);
+  ver();
+  addEventListener("scroll", ver, { passive: true });
+})();

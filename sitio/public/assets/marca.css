@@ -109,6 +109,8 @@ body.menu-abierto { overflow: hidden; }
 .espaldas b { font-weight: 400; font-size: 4.6cqw; line-height: 1; }
 .tapa-texto { display: grid; align-content: center; gap: 14px; padding: 24px var(--lado); background: var(--amarillo); }
 .tapa-texto p { font-size: 18px; }
+.tapa-texto h1 { font-size: clamp(40px, 4vw, 68px); line-height: .98; }
+@media (min-width: 900px) { .tapa-texto { padding-block: 12px; } }
 .equipo-tapa { display: grid; gap: 6px; margin-top: 8px; font-size: 15px; }
 .equipo-tapa input { width: min(320px, 100%); height: 48px; padding: 0 12px; border: 1px solid var(--negro); border-radius: 0; background: var(--blanco); font: 400 22px/1 var(--titulo); letter-spacing: .04em; text-transform: uppercase; }
 @media (min-width: 900px) { .tapa { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
@@ -347,6 +349,13 @@ th, td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--gris-linea); 
 
 /* ---------- Pie ---------- */
 .pie { padding-block: 64px 32px; background: var(--negro); color: var(--blanco); }
+/* WhatsApp siempre a mano; en pedido y probador hay otros botones en ese lugar */
+.wa-fijo { position: fixed; z-index: 20; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; min-height: 48px; padding: 0 18px; background: #25d366; color: var(--negro); font: 600 16px/1 var(--texto); text-decoration: none; }
+.wa-fijo:hover { background: #1fbd5a; }
+body.menu-abierto .wa-fijo, body:has(.pedido-pagina, .escenario) .wa-fijo { display: none; }
+@media (max-width: 899px) { .ficha-pagina .wa-fijo, .wa-fijo.espera { display: none; } }
+@media (max-width: 899px) { .pie { padding-bottom: 88px !important; } }
+@media print { .wa-fijo { display: none; } }
 .pie-grilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 @media (min-width: 700px) { .pie-grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .pie-grilla { grid-template-columns: 1.4fr 1fr 1fr 1fr 1.4fr; } }
