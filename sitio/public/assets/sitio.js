@@ -95,7 +95,11 @@ if (filtros) {
       img.src = ruta(foto);
       t.querySelector("a").search = color ? `?color=${encodeURIComponent(color)}` : "";
     }
-    const conteo = $(".conteo"); if (conteo) conteo.textContent = n === 1 ? "1 producto" : `${n} productos`;
+    // Cada grupo (disponibles, ideas, conceptos) se esconde si no le queda ninguno
+    for (const g of $$(".grupo-estado")) { const quedan = $$(".tarjeta", g).filter((t) => !t.hidden).length; g.hidden = !quedan; $("h2 small", g).textContent = quedan; }
+    const cosa = { disponible: ["modelo disponible", "modelos disponibles"], "a-confirmar": ["idea para consultar", "ideas para consultar"], concepto: ["concepto en desarrollo", "conceptos en desarrollo"] }[estado] || ["resultado, con ideas incluidas", "resultados, con ideas incluidas"];
+    const conteo = $(".conteo"); if (conteo) conteo.textContent = `${n} ${cosa[n === 1 ? 0 : 1]}`;
+    const masIdeas = $(".ver-ideas"); if (masIdeas) masIdeas.hidden = estado !== "disponible";
     const vacio = $(".vacio"); if (vacio) vacio.hidden = n > 0;
     const puestos = [f.get("q"), tipo, color, estado && estado !== "disponible"].filter(Boolean).length;
     $(".filtrar summary").textContent = puestos ? `Filtros (${puestos})` : "Filtros";
@@ -106,6 +110,8 @@ if (filtros) {
   filtros.oninput = aplicar;
   filtros.onsubmit = (e) => { e.preventDefault(); aplicar(); };
   filtros.onreset = (e) => { e.preventDefault(); filtros.q.value = ""; $$("input[type=radio]", filtros).forEach((r) => (r.checked = r.defaultChecked)); aplicar(); };
+  const verIdeas = $(".ver-ideas button");
+  if (verIdeas) verIdeas.onclick = () => { $("[name=estado][value='a-confirmar']", filtros).checked = true; aplicar(); $(".conteo").scrollIntoView({ block: "start" }); };
   if (location.search || filtros.estado) aplicar();
   $(".ver-resultados").onclick = () => { $(".filtrar").open = false; $(".conteo").scrollIntoView({ block: "start" }); };
   // El enlace "Buscar" abre los filtros y deja el cursor en el campo

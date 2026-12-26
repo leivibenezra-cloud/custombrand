@@ -6,10 +6,10 @@ Una intención principal por página. Las palabras salen del autocompletado de G
 |---|---|---|---|
 | `/` | indumentaria personalizada por mayor | indumentaria con tu logo, CustomBrand | Conocer la marca |
 | `/productos/` | ropa personalizada por mayor | catálogo de indumentaria personalizada | Comparar prendas |
-| `/camperas-personalizadas/` | camperas personalizadas por mayor | camperas personalizadas, camperas bordadas con logo, camperas estampadas | Comprar |
+| `/camperas-personalizadas/` | camperas personalizadas por mayor | camperas personalizadas, camperas bordadas con logo, camperas rompevientos personalizadas, camperas estampadas | Comprar |
 | `/buzos-personalizados/` | buzos personalizados | buzos estampados, buzos canguro por mayor | Comprar |
-| `/remeras-personalizadas/` | remeras personalizadas | remeras estampadas por mayor | Comprar |
-| `/gorras-y-pilusos-personalizados/` | gorras personalizadas | pilusos y gorros con logo | Comprar |
+| `/remeras-personalizadas/` | remeras personalizadas | remeras estampadas por mayor, remeras publicitarias | Comprar |
+| `/gorras-y-pilusos-personalizados/` | gorras personalizadas | gorras personalizadas por mayor, pilusos y gorros con logo | Comprar |
 | `/camperas-para-chicos/` | camperas para chicos personalizadas | camperas para niños | Comprar |
 | `/indumentaria-para-empresas/` | indumentaria para empresas | uniformes con logo, indumentaria corporativa | Comprar para un equipo |
 | `/camperas-para-clubes/` | camperas para clubes | ropa para clubes, camperas para equipos | Comprar para un club |
