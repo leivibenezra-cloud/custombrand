@@ -1,6 +1,7 @@
 // Arma el sitio completo en HTML estático (así Google lee todo sin ejecutar nada).
 //   node armar.mjs             -> la muestra, en dist/ (oculta para Google)
 //   node armar.mjs --publicar  -> el sitio final, en publicar/
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +36,15 @@ const ruta = (n, suf = "") => `/assets/campana/${n}${suf}.jpg`;
 const FOTO_CAT = {
   "ropa-deportiva-personalizada": ["voley", "Tres jugadoras de vóley con camisetas violeta y turquesa, una en pleno salto"],
 };
+// Cada foto .jpg tiene versiones .webp (herramientas/webp.py). Las páginas usan esas; el .jpg queda para compartir en redes.
+const hayWebp = (n) => fs.existsSync(path.join(RAIZ, `public/assets/campana/${n}.webp`));
+const livianas = (html) => html.replace(/<img ([^>]*?)src="\/assets\/campana\/([\w-]+)\.jpg"([^>]*)>/g, (_, antes, n, resto) => {
+  if (!hayWebp(n)) throw new Error(`Falta la versión liviana de ${n}: python3 herramientas/webp.py ${n}`);
+  const attrs = (antes + resto).replace(/ srcset="[^"]*"/, "").trim(), ancho = medida(n)[0], src = `/assets/campana/${n}`;
+  const set = hayWebp(`${n}-640`) ? `${src}-640.webp 640w, ${src}-1024.webp 1024w, ${src}.webp ${ancho}w` : `${src}-s.webp 480w, ${src}.webp ${ancho}w`;
+  const medidas = /sizes="/.test(attrs) ? "" : ` sizes="${/loading="lazy"/.test(attrs) ? "auto, " : ""}${n.startsWith("ej-") || n.startsWith("det-") || n.startsWith("liso-") ? "(max-width: 900px) 33vw, 20vw" : "100vw"}"`;
+  return `<img src="${src}.webp" srcset="${set}"${medidas} ${attrs}>`;
+});
 const MEDIDAS = { basquet: [1100, 1008], "col-primer-dia": [1200, 939], "taller-bordado": [1536, 1024], "taller-estampa": [1536, 1024], accesorios: [1536, 1024] };
 const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : n.startsWith("ej-") ? [900, 900] : n.startsWith("tec-") ? [1200, 900] : n.startsWith("liso-") ? [900, 1125] : [1536, 864]);
 const portada = (p) => `p-${p.id}`;
@@ -97,11 +107,12 @@ const TEC = { BOR: "Bordado", SER: "Serigrafía", DTF: "DTF", SUB: "Sublimación
 const fichaDe = (p) => FICHA_DISPONIBLES[["CA01", "CA02", "CA03", "CA04", "CA05", "CA06", "CA07", "CA08", "CA09", "BU01", "BU02", "BU03", "RE01", "GO01", "GO02", "GO03", "CH01", "CH02", "CH03", "CH04", "CH05", "CH06"][PRENDAS.indexOf(p)]];
 const ID_BP = Object.fromEntries([...PRENDAS.map((p, i) => [["CA01", "CA02", "CA03", "CA04", "CA05", "CA06", "CA07", "CA08", "CA09", "BU01", "BU02", "BU03", "RE01", "GO01", "GO02", "GO03", "CH01", "CH02", "CH03", "CH04", "CH05", "CH06"][i], p]), ...extras.map((p) => [p.id, p])]);
 
+const version = (f) => createHash("sha256").update(fs.readFileSync(path.join(SALIDA, "assets", f))).digest("hex").slice(0, 8);
 /* ---------- Un sitio por diseño ---------- */
 function armarSitio() {
   const base = "/";
   const u = (ruta = "") => base + ruta;
-  const urls = [];
+  const urls = [], rutas = [], compartidas = new Set();
 
   const img = (n, a, { chica, prioridad, clase = "" } = {}) => {
     const [w, h] = medida(n);
@@ -131,17 +142,27 @@ function armarSitio() {
 
   const ctx = { extras, urlPrenda, portada, nombreLargo, u, img, ruta, wa, grilla, tarjeta, porId, preguntas, cierre, esc, fondo, N, CATS, PRENDAS, RUBROS, TECNICAS, PASOS, PREGUNTAS };
 
-  function pagina(ruta, { titulo, desc, cuerpo, camino = [], clase = "", ld = [], foto, scripts = [], indexar = true }) {
+  function pagina(ruta, { titulo, desc, cuerpo, camino = [], clase = "", ld = [], foto, scripts = [], indexar = true, tipo = "WebPage", lista = [] }) {
     const canonica = `${N.dominio}/${ruta}`;
-    if (indexar) urls.push(canonica);
     const datos = [...ld];
     if (foto && !hayFoto(foto)) throw new Error("No existe la foto para compartir: " + foto);
     const fotoOg = foto || "col-la-lista";
+    compartidas.add(fotoOg);
+    if (ruta.endsWith("/")) rutas.push(ruta);
+    if (indexar) urls.push([canonica, [...new Set([...cuerpo.matchAll(/src="\/assets\/campana\/([\w-]+)\.jpg"/g)].map((x) => x[1]))].slice(0, 30)]);
+    // Solo lo que se ve en la página. Sin "Product": Google exige precio, opiniones o valoración, y no publicamos ninguno.
+    if (indexar) datos.push({
+      "@type": tipo, "@id": `${canonica}#pagina`, url: canonica, name: titulo.split(" | ")[0], description: desc, inLanguage: "es-AR",
+      isPartOf: { "@id": `${N.dominio}/#sitio` }, ...(ruta ? {} : { about: { "@id": `${N.dominio}/#organizacion` } }),
+      primaryImageOfPage: { "@type": "ImageObject", url: `${N.dominio}/assets/campana/${fotoOg}.jpg`, width: medida(fotoOg)[0], height: medida(fotoOg)[1] },
+      ...(camino.length ? { breadcrumb: { "@id": `${canonica}#migas` } } : {}),
+      ...(lista.length ? { mainEntity: { "@type": "ItemList", numberOfItems: lista.length, itemListElement: lista.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: nombreLargo(p), url: `${N.dominio}${urlPrenda(p)}` })) } } : {}),
+    });
     if (camino.length) datos.push({
-      "@type": "BreadcrumbList",
+      "@type": "BreadcrumbList", "@id": `${canonica}#migas`,
       itemListElement: [["Inicio", ""], ...camino].map(([name, r], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${N.dominio}/${r ?? ruta}` })),
     });
-    const html = `<!doctype html>
+    const html = livianas(`<!doctype html>
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
@@ -150,10 +171,11 @@ function armarSitio() {
 <meta name="description" content="${esc(desc)}">
 ${PUBLICAR && indexar ? `<link rel="canonical" href="${canonica}">` : '<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:site_name" content="CustomBrand">
-<meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}">${PUBLICAR ? `<meta property="og:url" content="${canonica}"><meta property="og:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg"><meta property="og:image:width" content="${medida(fotoOg)[0]}"><meta property="og:image:height" content="${medida(fotoOg)[1]}"><meta property="og:image:alt" content="${esc(titulo.split(" | ")[0])}"><meta name="twitter:card" content="summary_large_image">` : ""}
+<meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}">${PUBLICAR ? `<meta property="og:url" content="${canonica}"><meta property="og:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg"><meta property="og:image:width" content="${medida(fotoOg)[0]}"><meta property="og:image:height" content="${medida(fotoOg)[1]}"><meta property="og:image:alt" content="${esc(titulo.split(" | ")[0])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titulo)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg">` : ""}
 <meta name="theme-color" content="#ffd400">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icono-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 ${["special-gothic-latin-wght-normal.woff2", "special-gothic-condensed-one-latin-400-normal.woff2", "special-gothic-expanded-one-latin-400-normal.woff2"].map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join("\n")}
-<link rel="stylesheet" href="/assets/marca.css">
+<link rel="stylesheet" href="/assets/marca.css?v=${version("marca.css")}">
 ${datos.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": datos }).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body class="${clase}" data-base="${base}">
@@ -162,16 +184,16 @@ ${encabezado(ctx)}
 <main id="contenido">${camino.length ? `<div class="ancho">${migas(camino)}</div>` : ""}
 ${cuerpo}</main>
 ${pie(ctx)}
-<script src="/assets/prendas.js" defer></script><script src="/assets/sitio.js" defer></script>${scripts.map((s) => `<script src="/assets/${s}" defer></script>`).join("")}
+<script src="/assets/prendas.js?v=${version("prendas.js")}" defer></script><script src="/assets/sitio.js?v=${version("sitio.js")}" defer></script>${scripts.map((s) => `<script src="/assets/${s}?v=${version(s)}" defer></script>`).join("")}
 </body>
-</html>`;
+</html>`);
     const archivo = path.join(SALIDA, base, ruta, ruta.endsWith(".html") ? "" : "index.html");
     fs.mkdirSync(path.dirname(archivo), { recursive: true });
     fs.writeFileSync(archivo, html);
   }
 
   const org = {
-    "@type": "Organization", "@id": `${N.dominio}/#organizacion`, name: "CustomBrand", url: `${N.dominio}/`, logo: `${N.dominio}/assets/logo-cb.png`, email: N.email,
+    "@type": "Organization", "@id": `${N.dominio}/#organizacion`, name: "CustomBrand", url: `${N.dominio}/`, logo: { "@type": "ImageObject", url: `${N.dominio}/assets/logo-custombrand.png`, width: 800, height: 500 }, sameAs: [`https://www.instagram.com/${N.instagram}/`], email: N.email,
     description: "Indumentaria personalizada por mayor para empresas, clubes, colegios y egresados.", areaServed: "AR",
     contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: "+" + N.whatsapp, availableLanguage: "es" },
   };
@@ -181,7 +203,7 @@ ${pie(ctx)}
     titulo: "Indumentaria personalizada por mayor con logo | CustomBrand",
     desc: "Camperas, buzos, remeras y gorras personalizadas con tu logo para empresas, clubes, colegios y egresados. Por mayor desde 25 unidades, envíos a toda la Argentina.",
     clase: "inicio", cuerpo: inicio(ctx),
-    ld: [org, { "@type": "WebSite", name: "CustomBrand", url: `${N.dominio}/`, inLanguage: "es-AR", publisher: { "@id": org["@id"] } }],
+    ld: [org, { "@type": "WebSite", "@id": `${N.dominio}/#sitio`, name: "CustomBrand", url: `${N.dominio}/`, inLanguage: "es-AR", publisher: { "@id": org["@id"] } }],
   });
 
   /* Catálogo */
@@ -195,8 +217,8 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
 <div class="filtros-pie"><button type="button" class="boton ver-resultados">Ver productos</button><button type="reset" class="enlace">Quitar filtros</button></div></form></details>`;
   const todos = [...PRENDAS, ...extras];
   pagina("productos/", {
-    titulo: "Catálogo de indumentaria personalizada por mayor | CustomBrand", camino: [["Productos"]],
-    desc: `${PRENDAS.length} prendas disponibles para personalizar y ${extras.length} ideas para consultar: camperas, buzos, remeras, gorras, indumentaria deportiva y más.`,
+    titulo: "Ropa personalizada por mayor: catálogo | CustomBrand", camino: [["Productos"]], tipo: "CollectionPage", lista: PRENDAS,
+    desc: `Catálogo de ropa personalizada con tu logo: ${PRENDAS.length} modelos de camperas, buzos, remeras y gorras, por mayor desde ${N.minimo} unidades. Envíos a toda la Argentina.`,
     cuerpo: `<div class="ancho"><header class="titular"><h1>Indumentaria y productos personalizados</h1><p>${PRENDAS.length} disponibles y ${extras.length} ideas para consultar. El mínimo habitual es de ${N.minimo} unidades por modelo.</p></header>
 <div class="listado">${filtros(true)}<div><p class="conteo" aria-live="polite">${todos.length} productos</p>${grilla(todos, "h2", "")}<p class="vacio" hidden>No encontramos nada con esos filtros. Sacá alguno o contanos qué buscás.</p></div></div></div>`,
   });
@@ -210,7 +232,7 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
     const corte = reales.length > 4 ? 4 : reales.length;
     const col = campana && COLECCIONES.find((x) => x.slug === campana[1]);
     pagina(c.slug + "/", {
-      titulo: c.titulo, desc: c.desc, foto: tapa ? tapa[0] : c.foto, camino: [[c.nav]], indexar: reales.length > 0,
+      titulo: c.titulo, desc: c.desc, foto: tapa ? tapa[0] : c.foto, camino: [[c.nav]], indexar: reales.length > 0, tipo: "CollectionPage", lista: reales,
       cuerpo: `${tapa ? `<header class="coleccion-tapa"><span class="afiche con-foto"><img src="${ruta(tapa[0])}" width="1536" height="864" alt="${esc(tapa[1])}" fetchpriority="high" style="object-position:${tapa[2]}"></span><div class="ancho"><h1>${c.h1}</h1><p class="bajada">${esc(c.intro)}</p></div></header><div class="ancho">` : `<div class="ancho"><header class="titular"><h1>${c.h1}</h1><p>${esc(c.intro)}</p></header>`}
 ${reales.length ? `${grilla(reales.slice(0, corte), "h2")}
 ${campana ? `<figure class="campana">${img(campana[0], campana[2] || `Colección ${col.nombre}`)}${col ? `<figcaption><a class="boton" href="${u(`colecciones/${col.slug}/`)}">Ver ${col.nombre}</a></figcaption>` : ""}</figure>` : ""}
@@ -260,7 +282,7 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
     pagina(`${c.slug}/${p.slug}/`, {
       titulo: `${tituloPrenda(p, nombre)} | CustomBrand`,
       desc: descPrenda(p, nombre),
-      foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina",
+      foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina", tipo: "ItemPage",
       cuerpo: `<div class="ancho ficha" data-prenda="${p.id}">
 <div class="galeria"><figure class="principal"${p.probador ? ` data-estampa="${ESTAMPA[p.probador].join(" ")}"` : ""}>${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>
 <p class="leyenda" aria-live="polite">Imagen ilustrativa${enColor(p)}, con un diseño de ejemplo. El producto final puede variar.</p>${p.nota ? `<p class="minimo">${esc(p.nota)}</p>` : ""}
@@ -287,7 +309,7 @@ ${p.probador ? `<p class="otras"><a class="enlace" href="${u("probador/")}?prend
   /* Rubros */
   const FOTO_RUBRO = { "camperas-para-clubes": "niebla", "ropa-para-colegios": "p-k-lisa", "indumentaria-para-empresas": "cafe", "buzos-de-egresados": "col-la-lista" };
   for (const r of RUBROS) pagina(r.slug + "/", {
-    titulo: r.titulo, desc: r.desc, foto: FOTO_RUBRO[r.slug], camino: [[r.nav]],
+    titulo: r.titulo, desc: r.desc, foto: FOTO_RUBRO[r.slug], camino: [[r.nav]], tipo: "CollectionPage", lista: r.prendas.map(porId),
     cuerpo: rubro(r, ctx),
   });
 
@@ -316,9 +338,9 @@ ${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p 
 
   /* Ayuda */
   pagina("tecnicas-de-estampado/", {
-    titulo: "Estampado y bordado: serigrafía, DTF y más | CustomBrand", camino: [["Técnicas de estampado"]],
+    titulo: "Ropa estampada y bordada por mayor: técnicas | CustomBrand", camino: [["Técnicas de estampado"]],
     desc: "Bordado, serigrafía, DTF y sublimación textil: qué es cada técnica, en qué prendas funciona y cuál conviene según tu logo, la cantidad y la tela.",
-    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Técnicas de estampado y bordado</h1><p>Hay cuatro formas de aplicar un logo. Cuál conviene depende de la tela, de los colores del diseño y de la cantidad.</p></header>
+    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Técnicas de estampado y bordado</h1><p>Para pedir ropa estampada o bordada por mayor hay cuatro formas de aplicar el logo. Cuál conviene depende de la tela, de los colores del diseño y de la cantidad.</p></header>
 </div><div class="ancho tecnicas">${TECNICAS.map(([t, d, prendas, conviene]) => { const n = { Bordado: "taller-bordado", Serigrafía: "tec-serigrafia", DTF: "tec-dtf", Sublimación: "tec-sublimacion" }[t]; return `<section><figure>${img(n, `${t} de cerca, con un diseño de ejemplo`)}</figure><div><h2>${t}</h2><p>${d}</p><dl class="condiciones"><div><dt>Va bien en</dt><dd>${prendas}</dd></div><div><dt>Conviene</dt><dd>${conviene}</dd></div></dl></div></section>`; }).join("")}</div><div class="ancho texto-pagina">
 <section><h2>Qué archivo mandar</h2><p>Lo mejor es un archivo vectorial (AI, PDF o SVG). Si no lo tenés, mandanos la imagen más grande que encuentres y la revisamos.</p></section></div>${cierre}`,
   });
@@ -326,20 +348,22 @@ ${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p 
     titulo: "Cómo comprar indumentaria personalizada | CustomBrand", camino: [["Cómo comprar"]],
     desc: "Los cinco pasos para pedir indumentaria con tu logo: elegir prendas, enviar el diseño, confirmar talles, producción y entrega.",
     cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Cómo comprar</h1><p>Desde la primera consulta hasta que recibís el pedido.</p></header><ol class="pasos">${PASOS.map(([h, t]) => `<li><h2>${h}</h2><p>${esc(t)}</p></li>`).join("")}</ol><section class="ejemplo"><h2>Ejemplo de un pedido de ${N.minimo}</h2><p>No hace falta que sean todas iguales. Mientras sea el mismo modelo, mezclás talles y colores.</p><div class="tabla-marco"><table><caption>Campera ciré liviana</caption><thead><tr><th scope="col">Color</th>${["S", "M", "L", "XL"].map((t) => `<th scope="col">${t}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Rojo</th><td>3</td><td>6</td><td>4</td><td>2</td><td>15</td></tr><tr><th scope="row">Negro</th><td>2</td><td>4</td><td>3</td><td>1</td><td>10</td></tr></tbody><tfoot><tr><th scope="row" colspan="5">Unidades</th><td>25</td></tr></tfoot></table></div></section>
-<section><h2>Pagos</h2><p>Aceptamos transferencia bancaria y Mercado Pago. En pedidos grandes coordinamos una seña y el saldo contra entrega.</p></section></div>${cierre}`,
+<section><h2>Pagos</h2><p>Aceptamos transferencia bancaria y Mercado Pago. En pedidos grandes coordinamos una seña y el saldo contra entrega. Si te quedó una duda, mirá las <a href="${u("preguntas-frecuentes/")}">preguntas frecuentes</a> o <a href="${u("nosotros/")}">quiénes somos</a>.</p></section></div>${cierre}`,
   });
   pagina("preguntas-frecuentes/", {
     titulo: "Preguntas frecuentes sobre pedidos | CustomBrand", camino: [["Preguntas frecuentes"]],
+    ld: [{ "@type": "FAQPage", "@id": `${N.dominio}/preguntas-frecuentes/#preguntas`, mainEntity: PREGUNTAS.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) }],
     desc: "Mínimo de compra, plazos, talles, formas de pago, envíos y diseño: lo que conviene saber antes de pedir indumentaria personalizada.",
-    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Preguntas frecuentes</h1></header>${preguntas(PREGUNTAS)}</div>${cierre}`,
+    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Preguntas frecuentes</h1></header>${preguntas(PREGUNTAS)}<p class="chips-enlaces">También puede servirte: <a class="chip" href="${u("como-comprar/")}">Cómo comprar</a><a class="chip" href="${u("tecnicas-de-estampado/")}">Técnicas</a><a class="chip" href="${u("contacto/")}">Contacto</a></p></div>${cierre}`,
   });
   pagina("nosotros/", {
-    titulo: "Quiénes somos | CustomBrand", camino: [["Nosotros"]],
-    desc: "CustomBrand personaliza indumentaria para clubes, colegios, empresas y emprendimientos desde Buenos Aires.",
-    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Indumentaria personalizada para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${u("contacto/")}">Contactarnos</a></p></div><div class="kit">${img("grupo", "Grupo de corredores con remeras iguales color coral, estirando en un parque", { prioridad: true })}</div></div>`,
+    titulo: "Quiénes somos: indumentaria por mayor | CustomBrand", camino: [["Nosotros"]], tipo: "AboutPage", ld: [org], foto: "grupo",
+    desc: "CustomBrand personaliza indumentaria por mayor para clubes, colegios, empresas y emprendimientos, desde Buenos Aires y con envíos a todo el país.",
+    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Indumentaria personalizada para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${u("contacto/")}">Contactarnos</a></p></div><div class="kit">${img("grupo", "Grupo de corredores con remeras iguales color coral, estirando en un parque", { prioridad: true })}</div></div>
+<section class="guia"><div class="ancho guia-grilla"><div><h2>Qué hacemos</h2><p><a href="${u("camperas-personalizadas/")}">Camperas</a>, <a href="${u("buzos-personalizados/")}">buzos</a>, <a href="${u("remeras-personalizadas/")}">remeras</a> y <a href="${u("gorras-y-pilusos-personalizados/")}">gorras</a> con tu logo, para adultos y chicos. Trabajamos solo por mayor, desde ${N.minimo} unidades por modelo.</p></div><div><h2>Cómo trabajamos</h2><p>Nos mandás tu logo o una idea, la adaptamos a la prenda y te decimos qué <a href="${u("tecnicas-de-estampado/")}">técnica</a> conviene. Si no tenés diseño, te ayudamos a crearlo. Este es el <a href="${u("como-comprar/")}">paso a paso</a>.</p></div><div><h2>Dónde estamos</h2><p>En Buenos Aires, con retiros solo con cita previa. Enviamos a todo el país por el transporte o correo que elijas.</p></div></div></section>${cierre}`,
   });
   pagina("contacto/", {
-    titulo: "Contacto y presupuestos por WhatsApp | CustomBrand", camino: [["Contacto"]],
+    titulo: "Contacto y presupuestos por WhatsApp | CustomBrand", camino: [["Contacto"]], tipo: "ContactPage", ld: [org],
     desc: "Escribinos por WhatsApp o mail para pedir un presupuesto. Atendemos de lunes a jueves de 10 a 18 y viernes hasta las 14.",
     cuerpo: `<div class="ancho texto-pagina contacto"><header class="titular"><h1>Contacto</h1><a class="numero" href="${wa("Hola CustomBrand, quiero hacer una consulta.")}">${N.whatsappVisible}</a><p>Lo más rápido es WhatsApp. Si nos contás la prenda, la cantidad y la fecha, podemos responderte mejor.</p></header>
 <dl class="condiciones"><div><dt>WhatsApp</dt><dd><a href="${wa("Hola CustomBrand, quiero hacer una consulta.")}">${N.whatsappVisible}</a></dd></div><div><dt>Mail</dt><dd><a href="mailto:${N.email}">${N.email}</a></dd></div><div><dt>Instagram</dt><dd><a href="https://www.instagram.com/${N.instagram}/">@${N.instagram}</a></dd></div><div><dt>Horario</dt><dd>Lunes a jueves de 10 a 18, viernes de 10 a 14. Sábados y domingos cerrado.</dd></div><div><dt>Retiros</dt><dd>En Buenos Aires, solo con cita previa.</dd></div></dl></div>`,
@@ -374,7 +398,11 @@ ${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p 
   pagina("404.html", { titulo: "Página no encontrada | CustomBrand", desc: "La página no existe.", indexar: false, cuerpo: `<div class="ancho titular"><h1>No encontramos esa página</h1><p>Puede que haya cambiado de dirección.</p><p><a class="boton" href="${u("productos/")}">Ver el catálogo</a></p></div>` });
 
   if (PUBLICAR) {
-    fs.writeFileSync(path.join(SALIDA, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((x) => `<url><loc>${x}</loc></url>`).join("\n")}\n</urlset>\n`);
+    // De los .jpg se publican solo los que usan las redes sociales y los datos para Google
+    for (const n of compartidas) fs.copyFileSync(path.join(RAIZ, `public/assets/campana/${n}.jpg`), path.join(SALIDA, `assets/campana/${n}.jpg`));
+    // Sin la barra final: redirección permanente a la dirección única
+    fs.appendFileSync(path.join(SALIDA, "_redirects"), rutas.map((x) => `/${x.slice(0, -1)} /${x} 301\n`).join(""));
+    fs.writeFileSync(path.join(SALIDA, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map(([x, fotos]) => `<url><loc>${x}</loc>${fotos.map((n) => `<image:image><image:loc>${N.dominio}/assets/campana/${n}.webp</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
     fs.writeFileSync(path.join(SALIDA, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${N.dominio}/sitemap.xml\n`);
   }
   return urls.length;
@@ -382,12 +410,31 @@ ${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p 
 
 fs.rmSync(SALIDA, { recursive: true, force: true });
 // Las fotos del sitio anterior quedan en public/ pero ya no se copian al sitio armado
-fs.cpSync(path.join(RAIZ, "public"), SALIDA, { recursive: true, filter: (f) => !/assets[\\/](fotos|recortes|prendas)$/.test(f) });
+fs.cpSync(path.join(RAIZ, "public"), SALIDA, { recursive: true, filter: (f) => !/assets[\\/](fotos|recortes|prendas)$/.test(f) && !/campana[\\/].*\.jpg$/.test(f) });
 // Las direcciones de lo que espera foto llevan a su categoría. Es temporal (302) porque van a volver.
 fs.writeFileSync(path.join(SALIDA, "_redirects"), [
   ...sinFoto.map((p) => `/${CATS[p.cat].slug}/${p.slug}/ /${CATS[p.cat].publicada ? CATS[p.cat].slug : "productos"}/ 302`),
   ...CATS.filter((c) => !c.publicada).map((c) => `/${c.slug}/ /productos/ 302`),
 ].join("\n") + "\n");
+// Seguridad y memoria del navegador. Fuera del dominio principal, nada se ofrece a Google.
+fs.writeFileSync(path.join(SALIDA, "_headers"), `/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=15552000
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/campana/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+https://custombrand.:cuenta.workers.dev/*
+  X-Robots-Tag: noindex
+https://:vista.custombrand.com.ar/*
+  X-Robots-Tag: noindex
+`);
 fs.writeFileSync(path.join(SALIDA, "assets/prendas.js"), `window.EXTRAS=${JSON.stringify(Object.fromEntries(extras.map((p) => [p.id, { nombre: p.nombre, url: `${CATS[p.cat].slug}/${p.slug}/`, rotulo: ESTADOS[p.estado].rotulo }])))};window.EMAIL="${N.email}";window.PRENDAS=${JSON.stringify(Object.fromEntries(PRENDAS.map((p) => [p.id, {
   nombre: nombreLargo(p), url: `${CATS[p.cat].slug}/${p.slug}/`, foto: portada(p), base: coloresDe(p)[0]?.color, probador: p.probador, colores: Object.fromEntries(coloresDe(p).map((x) => [x.color, x.n])),
 }])))};window.WHATSAPP="${N.whatsapp}";window.MINIMO=${N.minimo};\n`);
