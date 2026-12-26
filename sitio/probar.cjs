@@ -103,8 +103,24 @@ const servidor = http.createServer((q, r) => {
     ok(await p.$eval("#printImg", (i) => i.naturalWidth > 0), "Probador: carga un logo"); await p.click("[data-view=espalda]"); const [d] = await Promise.all([p.waitForEvent("download"), p.click("#download")]); ok(Boolean(d), "Probador: descarga la imagen");
     await p.goto(U); await p.click("#menu summary:has-text('Productos')"); ok((await p.$$eval(".panel-productos .grupo", (g) => g.length)) === 5, "Menú: cinco grupos"); await p.keyboard.press("Escape"); ok(!(await p.isVisible(".panel-productos")), "Menú de compu: Escape lo cierra");
   };
+  // 5. Claridad: qué se vende, qué está disponible y de dónde sale cada consulta
+  const claridad = async () => {
+    const p = await hoja(390, 844); await p.goto(U);
+    const h1 = await p.textContent("h1"); ok(["empresas", "clubes", "colegios", "egresados"].every((x) => h1.includes(x)), "Portada: el título nombra a los cuatro públicos", h1);
+    const y = await p.$eval(".tapa .boton", (b) => b.getBoundingClientRect().bottom); ok(y <= 568, "Portada: el botón se ve sin bajar en el celular", String(y));
+    ok((await p.$$eval(".puertas a", (l) => l.map((a) => a.getAttribute("href")))).some((h) => h.endsWith("ropa-para-colegios/")), "Portada: hay una entrada a Colegios");
+    ok((await p.$$eval("header a, footer a", (l) => l.map((a) => a.getAttribute("href")))).some((h) => /colecciones\/$/.test(h)), "Colecciones sigue en el menú y en el pie");
+    const grupos = () => p.$$eval(".grupo-estado", (l) => l.filter((g) => g.getClientRects().length).map((g) => `${g.dataset.grupo} ${[...g.querySelectorAll(".tarjeta")].filter((t) => t.getClientRects().length).length} ${g.querySelector("small").textContent}`));
+    const total = await p.goto(U + "productos/").then(() => p.evaluate(() => [Object.keys(PRENDAS).length, Object.keys(EXTRAS).length]));
+    ok((await grupos()).join() === `disponible ${total[0]} ${total[0]}` && (await p.textContent(".conteo")) === `${total[0]} modelos disponibles`, "Catálogo: arranca solo con los disponibles y la cuenta es la real", (await grupos()).join());
+    await p.click(".ver-ideas button"); ok((await grupos()).length === 1 && (await grupos())[0].startsWith("a-confirmar"), "Catálogo: las ideas se ven aparte", (await grupos()).join());
+    ok((await p.$$eval(".grupo-estado:not([data-grupo=disponible]) .tarjeta", (l) => l.length && l.every((t) => /A confirmar|Concepto/.test(t.textContent)))), "Catálogo: ninguna idea aparece sin su aviso");
+    await p.goto(U + "indumentaria-para-empresas/"); ok(await p.$$eval(".tarjeta", (l) => l.length && l.every((t) => t.querySelector("img").offsetWidth === t.offsetWidth)), "Empresas: las fotos ocupan toda la tarjeta en el celular");
+    const wa = async (r) => { await p.goto(U + r); return p.$$eval("a[href*='wa.me']", (l) => l.map((a) => decodeURIComponent(a.href))); };
+    ok((await wa("ropa-para-colegios/")).some((h) => h.includes('en la web')), "WhatsApp: la consulta dice de qué página viene");
+  };
   const con = (n, f) => f().catch((e) => ok(false, n, e.message.split("\n").slice(0, 3).join(" ")));
-  await Promise.all([...anchos, con("Colores", colores), con("Pedido", pedido), con("Resto", resto)]);
+  await Promise.all([...anchos, con("Colores", colores), con("Pedido", pedido), con("Resto", resto), con("Claridad", claridad)]);
   ok(!errores.length, "Sin errores de consola ni archivos faltantes", [...new Set(errores)].slice(0, 6).join(" | "));
   console.log(bien.map((x) => "✓ " + x).join("\n")); console.log(fallas.map((x) => "✗ " + x).join("\n") || `\n${bien.length} pruebas, todas bien.`);
   await nav.close(); servidor.close(); process.exitCode = fallas.length ? 1 : 0;

@@ -115,7 +115,7 @@ body.menu-abierto { overflow: hidden; }
 .equipo-tapa { display: grid; gap: 6px; margin-top: 8px; font-size: 15px; }
 .equipo-tapa input { width: min(320px, 100%); height: 48px; padding: 0 12px; border: 1px solid var(--negro); border-radius: 0; background: var(--blanco); font: 400 22px/1 var(--titulo); letter-spacing: .04em; text-transform: uppercase; }
 @media (min-width: 900px) { .tapa { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
-@media (max-width: 899px) { .tapa { display: flex; flex-direction: column; } .lista-marco { order: -1; } .equipo-tapa input { width: 100%; } }
+@media (max-width: 899px) { .equipo-tapa input { width: 100%; } }
 
 .seccion-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-bottom: 16px; }
 /* Portada: cuatro fotos, grandes y chicas, con sus subcategorías debajo. */
@@ -540,3 +540,29 @@ h3 { font-size: var(--t-h3); line-height: 1.1; }
 @media (max-width: 374px) { .de-tres .tarjeta h3 { font-size: 12.5px; } }
 @media (min-width: 900px) and (max-width: 1599px) { .tapa-texto { gap: 10px; } .tapa-texto p { line-height: 1.35; } .equipo-tapa { margin-top: 4px; } }
 @media (min-width: 900px) and (max-width: 1279px) { :root { --t-portada: 5.2vw; --t-segunda: 19px; } .tapa-texto p { font-size: 16px; } }
+
+/* ---------- Claridad: qué vendemos, qué se puede pedir y cómo ---------- */
+.tapa-texto p + p { margin-top: -6px; } .tapa-texto p b { font-weight: var(--g-fuerte); }
+/* Compu: si el texto es más alto que la foto, la foto crece con él */
+@media (min-width: 900px) {
+  .tapa .lista-marco { position: relative; min-height: 34.6vw; }
+  .tapa .lista { position: absolute; top: 0; left: 50%; height: 100%; min-width: 100%; aspect-ratio: 16 / 9; transform: translateX(-50%); }
+  .tapa .lista > img { height: 100%; object-fit: cover; }
+}
+@media (max-width: 899px) { .tapa-texto { padding-block: 20px 16px; } .tapa-texto h1 span { max-width: 17em; } .tapa .equipo-tapa { margin-top: 6px; } }
+.grupo-estado + .grupo-estado { margin-top: var(--bloque); padding-top: 32px; border-top: 2px solid var(--negro); }
+.grupo-estado h2 small { font: 500 .5em/1 var(--texto); letter-spacing: 0; vertical-align: .35em; color: var(--gris-texto); }
+.grupo-estado .previa { margin: 8px 0 24px; max-width: 46em; }
+.ver-ideas { margin-top: 40px; } .ver-ideas .enlace { min-height: 44px; }
+.nota-foto { margin-top: 12px; padding: 10px 12px; background: var(--amarillo); font-size: var(--t-chico); line-height: 1.45; }
+/* Celular: el nombre de la prenda va después de la foto grande y antes de las chicas */
+@media (max-width: 899px) {
+  .ficha:not(.idea-ficha) { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .ficha:not(.idea-ficha) .galeria { display: contents; }
+  .ficha .detalle { order: 1; margin-top: 20px; } .ficha .vistas { order: 2; margin-top: 32px; } .ficha .mas { order: 3; margin-top: 24px; }
+}
+@media (min-width: 700px) { .tiempos.pasos-cortos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tapa-texto .acciones { margin-top: 6px; gap: 4px 24px; }
+@media (min-width: 900px) { .tapa-texto { padding-block: 20px; } }
+@media (max-width: 699px) { .tiempos.pasos-cortos { gap: 16px; } .pasos-cortos li { display: grid; grid-template-columns: 40px 1fr; } .pasos-cortos li::before { grid-row: 1 / span 2; } .pasos-cortos h3 { margin-top: 2px; } }
+.numero { display: flex; align-items: center; min-height: 44px; }

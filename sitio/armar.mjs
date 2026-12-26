@@ -133,6 +133,8 @@ function armarSitio() {
   };
   // La primera tarjeta se agranda solo si así no quedan huecos en la fila
   const huecos = (n, crece) => `n-${Math.min(n, 4)}${crece && n >= 5 && n % 4 === 1 ? " d4" : ""}${crece && n >= 3 && n % 3 === 0 ? " d3" : ""}${n % 2 ? " impar" : ""}`;
+  // El catálogo separa lo que se puede pedir de lo que hay que consultar
+  const GRUPOS_CATALOGO = [["disponible", "Modelos disponibles", `Se pueden pedir con tu logo, desde ${N.minimo} unidades por modelo.`], ["a-confirmar", "Ideas para consultar", `Todavía no están confirmadas. ${MENSAJE}`], ["concepto", "Conceptos en desarrollo", `Son ideas de diseño, no productos listos para pedir. ${MENSAJE}`]];
   const grilla = (lista, nivel, clase = huecos(lista.length, !lista[0].estado || fotoIdea(lista[0]))) => `<ul class="grilla ${clase}">${lista.map((p) => tarjeta(p, nivel)).join("")}</ul>`;
   const porId = (id) => { const p = PRENDAS.find((x) => x.id === id); if (!p) throw new Error("Prenda inexistente: " + id); return p; };
 
@@ -142,7 +144,7 @@ function armarSitio() {
 
   const ctx = { extras, urlPrenda, portada, nombreLargo, u, img, ruta, wa, grilla, tarjeta, porId, preguntas, cierre, esc, fondo, N, CATS, PRENDAS, RUBROS, TECNICAS, PASOS, PREGUNTAS };
 
-  function pagina(ruta, { titulo, desc, cuerpo, camino = [], clase = "", ld = [], foto, scripts = [], indexar = true, tipo = "WebPage", lista = [] }) {
+  function pagina(ruta, { titulo, desc, cuerpo, camino = [], clase = "", ld = [], foto, scripts = [], indexar = true, tipo = "WebPage", lista = [], tema = camino.length && !/^(contacto|pedido)/.test(ruta) ? camino.at(-1)[0] : "" }) {
     const canonica = `${N.dominio}/${ruta}`;
     const datos = [...ld];
     if (foto && !hayFoto(foto)) throw new Error("No existe la foto para compartir: " + foto);
@@ -162,7 +164,9 @@ function armarSitio() {
       "@type": "BreadcrumbList", "@id": `${canonica}#migas`,
       itemListElement: [["Inicio", ""], ...camino].map(([name, r], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${N.dominio}/${r ?? ruta}` })),
     });
-    const html = livianas(`<!doctype html>
+    // El mensaje de WhatsApp dice qué página se estaba viendo: quien atiende sabe de qué hablar y de dónde vino la consulta
+    const conOrigen = (h) => (tema ? h.replaceAll(wa("Hola CustomBrand, quiero hacer una consulta."), wa(`Hola CustomBrand, vi "${tema}" en la web y quiero hacer una consulta.`)) : h);
+    const html = livianas(conOrigen(`<!doctype html>
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
@@ -186,7 +190,7 @@ ${cuerpo}</main>
 ${pie(ctx)}
 <script src="/assets/prendas.js?v=${version("prendas.js")}" defer></script><script src="/assets/sitio.js?v=${version("sitio.js")}" defer></script>${scripts.map((s) => `<script src="/assets/${s}?v=${version(s)}" defer></script>`).join("")}
 </body>
-</html>`);
+</html>`));
     const archivo = path.join(SALIDA, base, ruta, ruta.endsWith(".html") ? "" : "index.html");
     fs.mkdirSync(path.dirname(archivo), { recursive: true });
     fs.writeFileSync(archivo, html);
@@ -211,7 +215,7 @@ ${pie(ctx)}
   const radios = (nombre, pares, marcado) => pares.map(([v, t]) => `<label class="opcion"><input type="radio" name="${nombre}" value="${v}"${v === marcado ? " checked" : ""}><span>${t}</span></label>`).join("");
   const filtros = (completo, cats = CATS.filter((c, i) => c.disponibles || extras.some((p) => p.cat === i))) => `<details class="filtrar" open><summary>Filtros</summary><form class="filtros" role="search" hidden>
 <label class="campo" id="buscar">Buscar<input type="search" name="q" autocomplete="off" placeholder="Rompeviento, mochila…"></label>
-${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible", "Disponibles"], ["a-confirmar", "A confirmar"], ...(extras.some((p) => p.estado === "concepto") ? [["concepto", "Conceptos"]] : []), ["", "Todos"]], "disponible")}</fieldset>
+${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible", "Disponibles"], ["a-confirmar", "Para consultar"], ...(extras.some((p) => p.estado === "concepto") ? [["concepto", "Conceptos"]] : []), ["", "Todos"]], "disponible")}</fieldset>
 <fieldset><legend>Categoría</legend>${radios("tipo", [["", "Todas"], ...cats.map((c) => [c.slug, c.nav])], "")}</fieldset>` : ""}
 <fieldset><legend>Color</legend><div class="colores">${COLORES.map((c) => `<label class="color" title="${c}"><input type="radio" name="color" value="${c}"><i style="background:${tono(c)}"></i><span class="oculto">${c}</span></label>`).join("")}</div></fieldset>
 <div class="filtros-pie"><button type="button" class="boton ver-resultados">Ver productos</button><button type="reset" class="enlace">Quitar filtros</button></div></form></details>`;
@@ -219,8 +223,8 @@ ${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible"
   pagina("productos/", {
     titulo: "Ropa personalizada por mayor: catálogo | CustomBrand", camino: [["Productos"]], tipo: "CollectionPage", lista: PRENDAS,
     desc: `Catálogo de ropa personalizada con tu logo: ${PRENDAS.length} modelos de camperas, buzos, remeras y gorras, por mayor desde ${N.minimo} unidades. Envíos a toda la Argentina.`,
-    cuerpo: `<div class="ancho"><header class="titular"><h1>Indumentaria y productos personalizados</h1><p>${PRENDAS.length} disponibles y ${extras.length} ideas para consultar. El mínimo habitual es de ${N.minimo} unidades por modelo.</p></header>
-<div class="listado">${filtros(true)}<div><p class="conteo" aria-live="polite">${todos.length} productos</p>${grilla(todos, "h2", "")}<p class="vacio" hidden>No encontramos nada con esos filtros. Sacá alguno o contanos qué buscás.</p></div></div></div>`,
+    cuerpo: `<div class="ancho"><header class="titular"><h1>Indumentaria personalizada por mayor</h1><p>${PRENDAS.length} modelos disponibles, desde ${N.minimo} unidades cada uno. Elegí los que te interesan y pedí el presupuesto por WhatsApp.</p></header>
+<div class="listado">${filtros(true)}<div><p class="conteo" aria-live="polite">${PRENDAS.length} modelos disponibles</p>${GRUPOS_CATALOGO.map(([e, t, x]) => [e, t, x, todos.filter((p) => (p.estado || "disponible") === e)]).filter((g) => g[3].length).map(([e, t, x, l]) => `<section class="grupo-estado" data-grupo="${e}"><h2>${t} <small>${l.length}</small></h2><p class="previa">${x}</p>${grilla(l, "h3", "")}</section>`).join("")}<p class="vacio" hidden>No encontramos nada con esos filtros. Sacá alguno o contanos qué buscás.</p><p class="ver-ideas" hidden>¿No está lo que buscás? <button type="button" class="enlace">Ver ${extras.length} ideas para consultar</button></p></div></div></div>${cierre}`,
   });
 
   /* Categorías */
@@ -285,9 +289,9 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
       foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina", tipo: "ItemPage",
       cuerpo: `<div class="ancho ficha" data-prenda="${p.id}">
 <div class="galeria"><figure class="principal"${p.probador ? ` data-estampa="${ESTAMPA[p.probador].join(" ")}"` : ""}>${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>
-<p class="leyenda" aria-live="polite">Imagen ilustrativa${enColor(p)}, con un diseño de ejemplo. El producto final puede variar.</p>${p.nota ? `<p class="minimo">${esc(p.nota)}</p>` : ""}
+<p class="leyenda" aria-live="polite">Imagen ilustrativa${enColor(p)}, con un diseño de ejemplo. El producto final puede variar.</p>${p.nota ? `<p class="nota-foto"><b>La imagen no es exacta.</b> ${esc(p.nota)} Consultanos antes de decidir.</p>` : ""}
 <div class="vistas">${vistasDe(p, tecnicas).map(([n, t]) => `<figure>${img(n, `${nombre}: ${t.toLowerCase()}`)}<figcaption>${t}</figcaption></figure>`).join("")}</div></div>
-<div class="detalle"><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
+<div class="detalle"><p class="ficha-corta"><span class="rotulo disponible">Disponible para pedir</span><span>Desde ${N.minimo} unidades</span></p><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
 <form class="armado" data-nombre="${esc(nombre)}" novalidate>
 ${cols.length ? `<fieldset><legend><b>1</b> Color: <output name="elegido">${cols[0].color}</output></legend><div class="colores">${cols.map((x, i) => `<label class="color" title="${x.color}"><input type="radio" name="color" value="${x.color}" data-imagen="${x.n || ""}"${i ? "" : " checked"}><i style="background:${fondo(x.color)}"></i><span class="oculto">${x.color}</span></label>`).join("")}</div></fieldset>` : '<input type="hidden" name="color" value="A definir">'}
 <fieldset><legend><b>${cols.length ? 2 : 1}</b> Tu diseño</legend>${p.probador ? `<div class="nombre"><label for="equipo">Escribí un nombre y miralo en la prenda (opcional)</label><input id="equipo" maxlength="14" placeholder="Los Halcones" autocomplete="off" spellcheck="false"></div>` : ""}<p class="paso-texto">Dónde va</p><div class="chips">${fx.zonas.map((z, i) => `<label class="chip"><input type="checkbox" name="zona" value="${ZONAS[z]}"${i ? "" : " checked"}><span>${ZONAS[z]}</span></label>`).join("")}</div>
@@ -347,20 +351,20 @@ ${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p 
   pagina("como-comprar/", {
     titulo: "Cómo comprar indumentaria personalizada | CustomBrand", camino: [["Cómo comprar"]],
     desc: "Los cinco pasos para pedir indumentaria con tu logo: elegir prendas, enviar el diseño, confirmar talles, producción y entrega.",
-    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Cómo comprar</h1><p>Desde la primera consulta hasta que recibís el pedido.</p></header><ol class="pasos">${PASOS.map(([h, t]) => `<li><h2>${h}</h2><p>${esc(t)}</p></li>`).join("")}</ol><section class="ejemplo"><h2>Ejemplo de un pedido de ${N.minimo}</h2><p>No hace falta que sean todas iguales. Mientras sea el mismo modelo, mezclás talles y colores.</p><div class="tabla-marco"><table><caption>Campera ciré liviana</caption><thead><tr><th scope="col">Color</th>${["S", "M", "L", "XL"].map((t) => `<th scope="col">${t}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Rojo</th><td>3</td><td>6</td><td>4</td><td>2</td><td>15</td></tr><tr><th scope="row">Negro</th><td>2</td><td>4</td><td>3</td><td>1</td><td>10</td></tr></tbody><tfoot><tr><th scope="row" colspan="5">Unidades</th><td>25</td></tr></tfoot></table></div></section>
+    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Cómo comprar</h1><p>No hay compra online ni carrito. Armás una lista, la mandás por WhatsApp y te respondemos con el presupuesto.</p></header><ol class="pasos">${PASOS.map(([h, t]) => `<li><h2>${h}</h2><p>${esc(t)}</p></li>`).join("")}</ol><section class="ejemplo"><h2>Ejemplo de un pedido de ${N.minimo}</h2><p>No hace falta que sean todas iguales. Mientras sea el mismo modelo, mezclás talles y colores.</p><div class="tabla-marco"><table><caption>Campera ciré liviana</caption><thead><tr><th scope="col">Color</th>${["S", "M", "L", "XL"].map((t) => `<th scope="col">${t}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Rojo</th><td>3</td><td>6</td><td>4</td><td>2</td><td>15</td></tr><tr><th scope="row">Negro</th><td>2</td><td>4</td><td>3</td><td>1</td><td>10</td></tr></tbody><tfoot><tr><th scope="row" colspan="5">Unidades</th><td>25</td></tr></tfoot></table></div></section>
 <section><h2>Pagos</h2><p>Aceptamos transferencia bancaria y Mercado Pago. En pedidos grandes coordinamos una seña y el saldo contra entrega. Si te quedó una duda, mirá las <a href="${u("preguntas-frecuentes/")}">preguntas frecuentes</a> o <a href="${u("nosotros/")}">quiénes somos</a>.</p></section></div>${cierre}`,
   });
   pagina("preguntas-frecuentes/", {
     titulo: "Preguntas frecuentes sobre pedidos | CustomBrand", camino: [["Preguntas frecuentes"]],
     ld: [{ "@type": "FAQPage", "@id": `${N.dominio}/preguntas-frecuentes/#preguntas`, mainEntity: PREGUNTAS.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) }],
     desc: "Mínimo de compra, plazos, talles, formas de pago, envíos y diseño: lo que conviene saber antes de pedir indumentaria personalizada.",
-    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Preguntas frecuentes</h1></header>${preguntas(PREGUNTAS)}<p class="chips-enlaces">También puede servirte: <a class="chip" href="${u("como-comprar/")}">Cómo comprar</a><a class="chip" href="${u("tecnicas-de-estampado/")}">Técnicas</a><a class="chip" href="${u("contacto/")}">Contacto</a></p></div>${cierre}`,
+    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Preguntas frecuentes</h1><p>Lo que conviene saber antes de pedir. Si te queda una duda, escribinos: no hace falta tener la lista armada.</p></header>${preguntas(PREGUNTAS)}<p class="chips-enlaces">También puede servirte: <a class="chip" href="${u("como-comprar/")}">Cómo comprar</a><a class="chip" href="${u("tecnicas-de-estampado/")}">Técnicas</a><a class="chip" href="${u("contacto/")}">Contacto</a></p></div>${cierre}`,
   });
   pagina("nosotros/", {
     titulo: "Quiénes somos: indumentaria por mayor | CustomBrand", camino: [["Nosotros"]], tipo: "AboutPage", ld: [org], foto: "grupo",
     desc: "CustomBrand personaliza indumentaria por mayor para clubes, colegios, empresas y emprendimientos, desde Buenos Aires y con envíos a todo el país.",
-    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Indumentaria personalizada para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${u("contacto/")}">Contactarnos</a></p></div><div class="kit">${img("grupo", "Grupo de corredores con remeras iguales color coral, estirando en un parque", { prioridad: true })}</div></div>
-<section class="guia"><div class="ancho guia-grilla"><div><h2>Qué hacemos</h2><p><a href="${u("camperas-personalizadas/")}">Camperas</a>, <a href="${u("buzos-personalizados/")}">buzos</a>, <a href="${u("remeras-personalizadas/")}">remeras</a> y <a href="${u("gorras-y-pilusos-personalizados/")}">gorras</a> con tu logo, para adultos y chicos. Trabajamos solo por mayor, desde ${N.minimo} unidades por modelo.</p></div><div><h2>Cómo trabajamos</h2><p>Nos mandás tu logo o una idea, la adaptamos a la prenda y te decimos qué <a href="${u("tecnicas-de-estampado/")}">técnica</a> conviene. Si no tenés diseño, te ayudamos a crearlo. Este es el <a href="${u("como-comprar/")}">paso a paso</a>.</p></div><div><h2>Dónde estamos</h2><p>En Buenos Aires, con retiros solo con cita previa. Enviamos a todo el país por el transporte o correo que elijas.</p></div></div></section>${cierre}`,
+    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Indumentaria personalizada para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${wa("Hola CustomBrand, quiero hacer una consulta.")}" target="_blank" rel="noopener">Consultar por WhatsApp</a><a class="enlace" href="${u("contacto/")}">Ver contacto</a></p></div><div class="kit">${img("grupo", "Grupo de corredores con remeras iguales color coral, estirando en un parque", { prioridad: true })}</div></div>
+<section class="guia"><div class="ancho guia-grilla"><div><h2>Qué hacemos</h2><p><a href="${u("camperas-personalizadas/")}">Camperas</a>, <a href="${u("buzos-personalizados/")}">buzos</a>, <a href="${u("remeras-personalizadas/")}">remeras</a> y <a href="${u("gorras-y-pilusos-personalizados/")}">gorras</a> con tu logo, para adultos y chicos. Trabajamos solo por mayor, desde ${N.minimo} unidades por modelo.</p></div><div><h2>Cómo trabajamos</h2><p>Nos mandás tu logo o una idea, la adaptamos a la prenda y te decimos qué <a href="${u("tecnicas-de-estampado/")}">técnica</a> conviene. Si no tenés diseño, te ayudamos a crearlo. Este es el <a href="${u("como-comprar/")}">paso a paso</a>.</p></div><div><h2>Cómo se cotiza</h2><p>El presupuesto depende de la prenda, la cantidad y la técnica, por eso no publicamos precios. Lo pedís por WhatsApp y en el sitio no se paga nada.</p></div><div><h2>Qué muestran las fotos</h2><p>Las imágenes del sitio son ilustrativas y los logos son ejemplos. No son pedidos de clientes. El producto final puede variar, así que antes de producir confirmamos talles y técnica con vos.</p></div><div><h2>Dónde estamos</h2><p>En Buenos Aires, con retiros solo con cita previa. Enviamos a todo el país por el transporte o correo que elijas.</p></div></div></section>${cierre}`,
   });
   pagina("contacto/", {
     titulo: "Contacto y presupuestos por WhatsApp | CustomBrand", camino: [["Contacto"]], tipo: "ContactPage", ld: [org],
