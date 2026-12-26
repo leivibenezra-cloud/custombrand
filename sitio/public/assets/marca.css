@@ -658,8 +658,8 @@ body.menu-abierto .cabeza::before { background: var(--blanco); }
 .escenario { border-radius: var(--r-grande); }
 
 /* Secciones: gris claro en lugar de amarillo, líneas finas en lugar de negras */
-.pano, .rubro-tapa, .tapa-prendas, .tapa-curso { background: var(--gris-foto); }
-.pano { padding-block: 56px; }
+.rubro-tapa, .tapa-prendas, .tapa-curso { background: var(--gris-foto); }
+.pano { padding-block: 56px; background: var(--amarillo); } /* El único bloque amarillo: donde se pide el presupuesto */
 @media (min-width: 900px) { .rubro-tapa { max-width: calc(1664px - 2 * var(--lado)); width: calc(100% - 2 * var(--lado)); border-radius: var(--r-grande); margin-top: 8px; } .tapa-foto > div { right: var(--lado); bottom: var(--lado); width: 42%; padding: 32px; border-radius: var(--r-grande); background: var(--blanco); } }
 .titular { border: 0; } .migas ol { padding-top: 4px; }
 .ideas-bloque, .grupo-estado + .grupo-estado, .guia-grilla, .pedido h2, .tiempos li, .aviso-linea { border-color: var(--gris-linea); border-width: 1px; }
