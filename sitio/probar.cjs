@@ -2,7 +2,7 @@
 // Uso, desde sitio/: node armar.mjs && NODE_PATH=$(npm root -g) node probar.cjs [carpeta] [base] [rapido]   (hace falta Playwright)
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const R = path.resolve(process.argv[2] || "dist"), B = process.argv[3] || "/";
-const T = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2" };
+const T = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".png": "image/png", ".woff2": "font/woff2" };
 const fallas = [], bien = [];
 const ok = (si, que, extra = "") => (si ? bien : fallas).push(que + (si ? "" : ` ${extra}`));
 const servidor = http.createServer((q, r) => {
@@ -47,7 +47,7 @@ const servidor = http.createServer((q, r) => {
       n++; await p.goto(`${U}${x.url}?color=${encodeURIComponent(color)}`);
       const v = await p.evaluate(async () => { const i = document.querySelector(".principal img"); await i.decode(); return { src: i.currentSrc, alt: i.alt, sel: document.querySelector("[name=color]:checked").value, txt: document.querySelector("output").textContent, ley: document.querySelector(".leyenda").textContent, wa: decodeURIComponent(document.querySelector("#wa-ficha").href) }; });
       if (v.sel !== color || v.txt !== color || !v.wa.includes(`Color: ${color}`)) mal.push(`${id} ${color}: elige ${v.sel}`);
-      if (foto) { if (!new RegExp(`/${foto}(-s)?\\.jpg$`).test(v.src) || !v.alt.includes(color.toLowerCase())) mal.push(`${id} ${color}: ${v.src}`); }
+      if (foto) { if (!new RegExp(`/${foto}(-s)?\\.webp$`).test(v.src) || !v.alt.includes(color.toLowerCase())) mal.push(`${id} ${color}: ${v.src}`); }
       else { sin++; if (color === x.base || !v.ley.startsWith(`Todavía no tenemos imagen en ${color.toLowerCase()}`) || !v.alt.includes(x.base.toLowerCase())) mal.push(`${id} ${color}: aviso mal`); }
     }
     ok(!mal.length, `${n} colores: imagen, texto, alt y mensaje coinciden (${sin} sin imagen, con aviso)`, mal.join(" | "));

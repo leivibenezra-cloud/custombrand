@@ -2,7 +2,7 @@
 const $ = (s, en = document) => en.querySelector(s);
 const $$ = (s, en = document) => [...en.querySelectorAll(s)];
 const BASE = document.body.dataset.base;
-const ruta = (n, suf = "") => `/assets/campana/${n}${suf}.jpg`;
+const ruta = (n, suf = "") => `/assets/campana/${n}${suf}.webp`;
 
 /* ---------- Menú del teléfono ---------- */
 const abrir = $(".abrir-menu"), menu = $("#menu");
@@ -85,7 +85,7 @@ if (filtros) {
       if (!va) continue;
       n++;
       if (!img) continue;
-      img.dataset.n ??= img.getAttribute("src").match(/([\w-]+?)(?:-s)?\.jpg/)[1];
+      img.dataset.n ??= img.getAttribute("src").match(/([\w-]+?)(?:-s)?\.webp/)[1];
       const foto = (color && fotos[color]) || img.dataset.n;
       // Si no hay imagen en ese color, se dice en vez de aparentar que la hay
       let nota = $(".otro-color", t);
@@ -157,7 +157,7 @@ if (ficha) {
     const color = colorElegido(), r = radios.find((x) => x.checked), conNombre = campoEquipo && equipo.trim(), foto = (r?.dataset.imagen || PRENDAS[id].foto).replace(/^p-/, conNombre ? "liso-" : "p-");
     if (r) {
       const hay = Boolean(r.dataset.imagen), visto = hay ? color : base;
-      if (grande.getAttribute("src") !== ruta(foto)) { conNombre ? grande.removeAttribute("srcset") : (grande.srcset = `${ruta(foto, "-s")} 480w, ${ruta(foto)} 900w`); grande.src = ruta(foto); }
+      if (grande.getAttribute("src") !== ruta(foto)) { grande.srcset = `${ruta(foto, "-s")} 480w, ${ruta(foto)} 900w`; grande.src = ruta(foto); }
       grande.alt = `${nombre} en ${visto.toLowerCase()}`;
       $(".ampliar", marco)?.setAttribute("aria-label", `Ampliar: ${grande.alt}`);
       leyenda.textContent = !hay ? `Todavía no tenemos imagen en ${color.toLowerCase()}. Esta es en ${base.toLowerCase()}.`
