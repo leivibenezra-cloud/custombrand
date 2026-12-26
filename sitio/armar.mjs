@@ -5,7 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { NEGOCIO as N, TALLES, CATEGORIAS, PRENDAS, RUBROS, TECNICAS, PASOS, PREGUNTAS, hex } from "./contenido.mjs";
-import { encabezado, inicio, pie } from "./diseno.mjs";
+import { encabezado, FOTOS, inicio, pie } from "./diseno.mjs";
+import { rubro } from "./rubros.mjs";
 import { COLECCIONES, arte } from "./colecciones.mjs";
 import { EXTRA, FICHA_DISPONIBLES } from "./catalogo.mjs";
 
@@ -30,14 +31,12 @@ const fondo = (c) => {
 };
 // Imágenes: todas en assets/campana, conceptuales. Una por producto; los colores se siguen eligiendo aparte.
 const ruta = (n, suf = "") => `/assets/campana/${n}${suf}.jpg`;
-// Foto grande de las categorías que solo tienen ideas: [foto, descripción]
+// Segunda foto, después de los productos: [foto, descripción]
 const FOTO_CAT = {
   "ropa-deportiva-personalizada": ["voley", "Tres jugadoras de vóley con camisetas violeta y turquesa, una en pleno salto"],
-  "merchandising-para-eventos": ["evento", "Cuatro personas del equipo de un evento con remeras verdes iguales y cintas coral, junto al escenario"],
-  "ropa-de-trabajo-personalizada": ["oficio", "Una carpintera con camisa de trabajo verde oliva midiendo una madera"],
 };
 const MEDIDAS = { basquet: [1100, 1008], "col-primer-dia": [1200, 939], "taller-bordado": [1536, 1024], "taller-estampa": [1536, 1024], accesorios: [1536, 1024] };
-const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : [1536, 864]);
+const medida = (n) => MEDIDAS[n] || (n.startsWith("p-") ? [900, 1125] : n.startsWith("m-") ? [1024, 1280] : n.startsWith("det-") ? [700, 700] : n.startsWith("ej-") ? [900, 900] : n.startsWith("tec-") ? [1200, 900] : n.startsWith("liso-") ? [900, 1125] : [1536, 864]);
 const portada = (p) => `p-${p.id}`;
 const PORTADA = { bomber: 21, puffer: 29, cire: 39, camperon: 46, "camperon-largo": 76, rompeviento: 53, bitono: 61, tricolor: 69, anorak: 85, canguro: 157, redondo: 0, largo: 152, remera: 164, piluso: 172, gorra: 169, beanie: 171, "k-corte": 121, "k-lisa": 135, "k-bomber": 128, "k-abrigo": 93, "k-bitono": 102, "k-sherpa": 109 };
 const slugColor = (c) => (c === "Azul marino" ? "marino" : c.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/g, "-"));
@@ -53,29 +52,44 @@ for (const p of PRENDAS) {
 // Las ideas muestran foto solo si existe p-<id>.jpg
 // Estas son recortes de escenas (herramientas/recortar.sh): alcanzan para la tarjeta, no para verlas muy grandes
 const RECORTES = ["ES01", "ES03", "ES05", "ES07", "ES08", "ES14", "ES15", "ES16", "HI01"];
-const conFotoAntes = (l) => [...l].sort((a, b) => Boolean(fotoIdea(b)) - Boolean(fotoIdea(a)));
 const fotoIdea = (p) => hayFoto(`p-${p.id.toLowerCase()}`);
 const enColor = (p) => (coloresDe(p)[0] ? ` en ${coloresDe(p)[0].color.toLowerCase()}` : "");
 const alt = (p) => `${nombreLargo(p)}${enColor(p)}`;
 // Otras vistas que existen de verdad: [imagen, qué se ve]
-const VISTAS = { bomber: [["m-nico", "Puesta, en negro"]], remera: [["m-luz", "Puesta, sin estampa"]], gorra: [["m-nico", "Puesta, en negro"]] };
+// El texto de estos modelos no coincide con su foto: no se muestra en la tarjeta hasta confirmarlo
+const TEXTO_DUDOSO = ["rompeviento", "k-corte", "k-bomber", "k-bitono"];
+const PUESTAS = { bomber: ["m-nico", "Puesta, en negro"], remera: ["m-luz", "Puesta"], gorra: ["m-nico", "Puesta, en negro"], canguro: ["det-capucha", "Capucha"], bitono: ["det-union", "Unión de colores"], "k-sherpa": ["det-sherpa", "Interior de sherpa"] };
+// La foto principal lleva un diseño de ejemplo (herramientas/estampar.py); liso-* es la misma prenda sin nada
+const vistasDe = (p, tecnicas) => [[`ej-${p.id}`, tecnicas.includes("Bordado") ? "El bordado, de cerca" : "La estampa, de cerca"], PUESTAS[p.id], [`liso-${p.id}`, "Sin diseño"]].filter((x) => x && hayFoto(x[0]));
 // Dónde va el nombre del equipo sobre la imagen: centro x, centro y y ancho, en %
 const ESTAMPA = { cire: [59, 36, 12], camperon: [58, 35, 12], anorak: [60, 47, 14], canguro: [50, 46, 27], redondo: [51, 46, 27], kids: [59, 46, 12] };
 
 /* ---------- Catálogo completo: disponibles + por confirmar + conceptos ---------- */
 const NUEVAS = [
-  ["ropa-deportiva-personalizada", "Deporte", "Ropa deportiva personalizada", "Camisetas, conjuntos y pecheras para equipos."],
+  ["ropa-deportiva-personalizada", "Deporte", "Indumentaria deportiva personalizada", "Camisetas, conjuntos y pecheras para equipos."],
   ["ropa-de-trabajo-personalizada", "Trabajo", "Ropa de trabajo personalizada", "Delantales, chalecos y pantalones para el turno."],
   ["medias-personalizadas", "Medias", "Medias personalizadas", "Medias con diseño propio para la calle y la cancha."],
-  ["mochilas-y-bolsos-personalizados", "Bolsos", "Mochilas y bolsos personalizados", "Mochilas, totes, riñoneras y botineros."],
-  ["banderas-bufandas-y-pins", "Hinchada", "Banderas, bufandas y pins", "Lo que se lleva a la cancha y lo que queda de recuerdo."],
+  ["mochilas-y-bolsos-personalizados", "Bolsos", "Mochilas y bolsos personalizados", "Mochilas y bolsas de tela."],
+  ["banderas-bufandas-y-pins", "Bufandas", "Bufandas personalizadas", "Para la cancha y para el invierno, con los colores del grupo."],
   ["merchandising-para-empresas", "Escritorio y mesa", "Merchandising para empresas", "Botellas, tazas, cuadernos y objetos para el día a día."],
   ["kits-de-bienvenida", "Kits", "Kits de bienvenida y regalos", "Varias piezas pensadas para entregar juntas."],
   ["merchandising-para-eventos", "Eventos", "Merchandising para eventos", "Para festivales, congresos y fiestas de fin de año."],
 ];
-const CATS = [...CATEGORIAS.map((c, i) => ({ ...c, foto: ["p-bomber", "p-canguro", "p-remera", "p-gorra", "p-k-corte"][i] || "mesa-merch" })), ...NUEVAS.map(([slug, nav, h1, intro]) => ({ slug, nav, h1, intro, guia: [], titulo: `${h1} | CustomBrand`, desc: `${intro} Ideas para consultar con CustomBrand: te confirmamos qué se puede hacer y en qué cantidad.` }))];
-const extras = EXTRA.map((p) => ({ ...p, cat: CATS.findIndex((c) => c.slug === p.cat) }));
-CATS.forEach((c, i) => (c.disponibles = PRENDAS.filter((p) => p.cat === i).length));
+const CATS = [...CATEGORIAS.map((c, i) => ({ ...c, foto: ["p-bomber", "p-canguro", "p-remera", "p-gorra", "p-k-corte"][i] || "mesa-merch" })), ...NUEVAS.map(([slug, nav, h1, intro]) => ({ slug, nav, h1, intro, guia: [], titulo: `${h1} | CustomBrand`, desc: slug === "merchandising-para-eventos" ? `${intro} Prendas por mayor con el logo de tu evento.` : `${intro} Ideas para consultar con CustomBrand: te confirmamos qué se puede hacer y en qué cantidad.` }))];
+// Solo se publica lo que tiene una foto completa. El resto espera en catalogo.mjs y en docs/productos-sin-foto.md:
+// al agregar p-<id>.jpg (y sacarlo de FOTO_CORTADA, si está) el producto vuelve solo a su categoría, al menú y a las colecciones.
+const FOTO_CORTADA = ["TR01", "ES15", "KI08"];
+const todasLasIdeas = EXTRA.map((p) => ({ ...p, cat: CATS.findIndex((c) => c.slug === p.cat) }));
+const extras = todasLasIdeas.filter((p) => fotoIdea(p) && !FOTO_CORTADA.includes(p.id)), sinFoto = todasLasIdeas.filter((p) => !extras.includes(p));
+// Categorías sin productos propios que muestran prendas disponibles
+const PRESTADAS = { "merchandising-para-eventos": ["remera", "largo", "puffer", "piluso"] };
+CATS.forEach((c, i) => {
+  c.disponibles = PRENDAS.filter((p) => p.cat === i).length;
+  c.publicada = Boolean(c.disponibles || PRESTADAS[c.slug] || extras.some((p) => p.cat === i));
+});
+// Cada colección muestra solo lo publicado
+const PENDIENTES = sinFoto.map((p) => p.id);
+COLECCIONES.forEach((c) => (c.ids = c.ids.filter((x) => !PENDIENTES.includes(x))));
 const ESTADOS = { "a-confirmar": { rotulo: "A confirmar", accion: "Consultar si se puede" }, concepto: { rotulo: "Concepto", accion: "Quiero algo así" } };
 const MENSAJE = "Lo consultamos y te confirmamos si se puede hacer, en qué cantidad y con qué técnica.";
 const ZONAS = { P: "Pecho", E: "Espalda", M: "Manga", K: "Capucha", F: "Frente", L: "Lateral", V: "Visera o vuelta", D: "Dorso", T: "Toda la superficie", Et: "Etiqueta", B: "Borde", I: "Interior", Tp: "Tapa" };
@@ -101,10 +115,10 @@ function armarSitio() {
     const c = CATS[p.cat], idea = Boolean(p.estado), foto = idea ? fotoIdea(p) : portada(p), nombre = idea ? p.nombre : nombreLargo(p);
     const fotos = idea ? {} : Object.fromEntries(coloresDe(p).flatMap((x) => partes(x.color).map((t, i) => [t, x.n, i])).sort((a, b) => b[2] - a[2]));
     const titulo = `<${nivel}>${esc(nombre)}</${nivel}>`;
-    const datos = `<span class="ficha-corta"><span class="rotulo ${p.estado || "disponible"}">${idea ? ESTADOS[p.estado].rotulo : "Disponible"}</span><span>${esc(c.nav)}</span></span>`;
+    const datos = idea ? `<span class="ficha-corta"><span class="rotulo ${p.estado}">${ESTADOS[p.estado].rotulo}</span></span>` : "";
     return `<li class="tarjeta${idea ? ` idea ${p.estado}` : ""}${foto ? "" : " sin"}" data-cat="${c.slug}" data-estado="${p.estado || "disponible"}" data-txt="${esc(`${nombre} ${c.nav} ${idea ? p.texto : p.corto}`.toLowerCase())}" data-fotos="${esc(JSON.stringify(fotos))}"${idea || !coloresDe(p)[0] ? "" : ` data-base="${esc(coloresDe(p)[0].color.toLowerCase())}"`}>
 <a href="${urlPrenda(p)}">${foto ? `<span class="foto">${img(foto, idea ? `${nombre}` : alt(p))}</span>${datos}${titulo}` : `<div class="foto sin-foto">${titulo}</div>${datos}`}</a>
-<p>${idea ? esc(p.texto) : `Mínimo habitual: ${N.minimo}`}</p>${idea ? "" : muestras(p)}</li>`;
+<p>${idea ? esc(p.texto) : TEXTO_DUDOSO.includes(p.id) ? "" : esc(p.corto)}</p>${idea ? "" : muestras(p)}</li>`;
   };
   // La primera tarjeta se agranda solo si así no quedan huecos en la fila
   const huecos = (n, crece) => `n-${Math.min(n, 4)}${crece && n >= 5 && n % 4 === 1 ? " d4" : ""}${crece && n >= 3 && n % 3 === 0 ? " d3" : ""}${n % 2 ? " impar" : ""}`;
@@ -158,14 +172,14 @@ ${pie(ctx)}
 
   const org = {
     "@type": "Organization", "@id": `${N.dominio}/#organizacion`, name: "CustomBrand", url: `${N.dominio}/`, logo: `${N.dominio}/assets/logo-cb.png`, email: N.email,
-    description: "Indumentaria personalizada por mayor para empresas, clubes y colegios.", areaServed: "AR",
+    description: "Indumentaria personalizada por mayor para empresas, clubes, colegios y egresados.", areaServed: "AR",
     contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: "+" + N.whatsapp, availableLanguage: "es" },
   };
 
   /* Inicio */
   pagina("", {
-    titulo: "Ropa y merchandising personalizado por mayor | CustomBrand",
-    desc: "Ropa y merchandising personalizado para equipos, empresas y eventos. Camperas, buzos, remeras y gorras con tu logo, por mayor y con envío a todo el país.",
+    titulo: "Indumentaria personalizada por mayor con logo | CustomBrand",
+    desc: "Camperas, buzos, remeras y gorras personalizadas con tu logo para empresas, clubes, colegios y egresados. Por mayor desde 25 unidades, envíos a toda la Argentina.",
     clase: "inicio", cuerpo: inicio(ctx),
     ld: [org, { "@type": "WebSite", name: "CustomBrand", url: `${N.dominio}/`, inLanguage: "es-AR", publisher: { "@id": org["@id"] } }],
   });
@@ -173,36 +187,39 @@ ${pie(ctx)}
   /* Catálogo */
   const COLORES = ["Negro", "Azul marino", "Azul", "Rojo", "Gris", "Blanco", "Verde", "Topo", "Bordó", "Crudo", "Celeste", "Amarillo"];
   const radios = (nombre, pares, marcado) => pares.map(([v, t]) => `<label class="opcion"><input type="radio" name="${nombre}" value="${v}"${v === marcado ? " checked" : ""}><span>${t}</span></label>`).join("");
-  const filtros = (completo, cats = CATS) => `<details class="filtrar" open><summary>Filtros</summary><form class="filtros" role="search" hidden>
+  const filtros = (completo, cats = CATS.filter((c, i) => c.disponibles || extras.some((p) => p.cat === i))) => `<details class="filtrar" open><summary>Filtros</summary><form class="filtros" role="search" hidden>
 <label class="campo" id="buscar">Buscar<input type="search" name="q" autocomplete="off" placeholder="Rompeviento, mochila…"></label>
-${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible", "Disponibles"], ["a-confirmar", "A confirmar"], ["concepto", "Conceptos"], ["", "Todos"]], "disponible")}</fieldset>
+${completo ? `<fieldset><legend>Estado</legend>${radios("estado", [["disponible", "Disponibles"], ["a-confirmar", "A confirmar"], ...(extras.some((p) => p.estado === "concepto") ? [["concepto", "Conceptos"]] : []), ["", "Todos"]], "disponible")}</fieldset>
 <fieldset><legend>Categoría</legend>${radios("tipo", [["", "Todas"], ...cats.map((c) => [c.slug, c.nav])], "")}</fieldset>` : ""}
 <fieldset><legend>Color</legend><div class="colores">${COLORES.map((c) => `<label class="color" title="${c}"><input type="radio" name="color" value="${c}"><i style="background:${tono(c)}"></i><span class="oculto">${c}</span></label>`).join("")}</div></fieldset>
 <div class="filtros-pie"><button type="button" class="boton ver-resultados">Ver productos</button><button type="reset" class="enlace">Quitar filtros</button></div></form></details>`;
   const todos = [...PRENDAS, ...extras];
   pagina("productos/", {
-    titulo: "Catálogo de ropa y merchandising por mayor | CustomBrand", camino: [["Productos"]],
-    desc: `${PRENDAS.length} prendas disponibles para personalizar y ${extras.length} ideas para consultar: camperas, buzos, remeras, gorras, bolsos, kits y más.`,
-    cuerpo: `<div class="ancho"><header class="titular"><h1>Productos</h1><p>${PRENDAS.length} disponibles y ${extras.length} ideas para consultar. El mínimo habitual es de ${N.minimo} unidades por modelo.</p></header>
+    titulo: "Catálogo de indumentaria personalizada por mayor | CustomBrand", camino: [["Productos"]],
+    desc: `${PRENDAS.length} prendas disponibles para personalizar y ${extras.length} ideas para consultar: camperas, buzos, remeras, gorras, indumentaria deportiva y más.`,
+    cuerpo: `<div class="ancho"><header class="titular"><h1>Indumentaria y productos personalizados</h1><p>${PRENDAS.length} disponibles y ${extras.length} ideas para consultar. El mínimo habitual es de ${N.minimo} unidades por modelo.</p></header>
 <div class="listado">${filtros(true)}<div><p class="conteo" aria-live="polite">${todos.length} productos</p>${grilla(todos, "h2", "")}<p class="vacio" hidden>No encontramos nada con esos filtros. Sacá alguno o contanos qué buscás.</p></div></div></div>`,
   });
 
   /* Categorías */
   CATS.forEach((c, i) => {
-    const reales = PRENDAS.filter((p) => p.cat === i), ideas = extras.filter((p) => p.cat === i);
-    const campana = { 0: ["colectivo", "", "Un hombre y una mujer con camperas bomber azul marino en un colectivo vacío"], 1: ["mate", "", "Dos amigas con buzos verdes iguales tomando mate en la playa"], 2: ["camioneta", "", "Un hombre y una mujer con remeras mostaza y gorras negras junto a una camioneta blanca"], 3: ["accesorios", "esquina"] }[i];
+    if (!c.publicada) return;
+    const prestadas = (PRESTADAS[c.slug] || []).map(porId), reales = PRENDAS.filter((p) => p.cat === i), ideas = extras.filter((p) => p.cat === i);
+    // Primero la foto de la portada, después los productos. "medio" es una foto más entre medio.
+    const tapa = FOTOS[c.slug], medio = { 1: ["mate", "", "Dos amigas con buzos verdes iguales tomando mate en la playa"], 3: ["accesorios", "esquina"] }[i], campana = medio;
     const corte = reales.length > 4 ? 4 : reales.length;
     const col = campana && COLECCIONES.find((x) => x.slug === campana[1]);
     pagina(c.slug + "/", {
-      titulo: c.titulo, desc: c.desc, foto: c.foto, camino: [[c.nav]], indexar: reales.length > 0,
-      cuerpo: `<div class="ancho"><header class="titular"><h1>${c.h1}</h1><p>${esc(c.intro)}</p></header>
+      titulo: c.titulo, desc: c.desc, foto: tapa ? tapa[0] : c.foto, camino: [[c.nav]], indexar: reales.length > 0,
+      cuerpo: `${tapa ? `<header class="coleccion-tapa"><span class="afiche con-foto"><img src="${ruta(tapa[0])}" width="1536" height="864" alt="${esc(tapa[1])}" fetchpriority="high" style="object-position:${tapa[2]}"></span><div class="ancho"><h1>${c.h1}</h1><p class="bajada">${esc(c.intro)}</p></div></header><div class="ancho">` : `<div class="ancho"><header class="titular"><h1>${c.h1}</h1><p>${esc(c.intro)}</p></header>`}
 ${reales.length ? `${grilla(reales.slice(0, corte), "h2")}
 ${campana ? `<figure class="campana">${img(campana[0], campana[2] || `Colección ${col.nombre}`)}${col ? `<figcaption><a class="boton" href="${u(`colecciones/${col.slug}/`)}">Ver ${col.nombre}</a></figcaption>` : ""}</figure>` : ""}
 ${reales.length > corte ? grilla(reales.slice(corte), "h2") : ""}` : ""}
-${FOTO_CAT[c.slug] ? `<figure class="campana">${img(...FOTO_CAT[c.slug], { prioridad: true })}</figure>` : ""}
-${ideas.length ? `<section class="ideas-bloque${reales.length || FOTO_CAT[c.slug] ? "" : " solas"}"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(conFotoAntes(ideas), "h3")}</section>` : ""}</div>
+${prestadas.length ? `<section><h2 class="previa">Prendas disponibles para tu evento</h2>${grilla(prestadas)}</section>` : ""}
+${ideas.length ? `<section class="ideas-bloque${reales.length ? "" : " solas"}"><h2>Ideas y conceptos</h2><p>Todavía no están confirmados. ${MENSAJE}</p>${grilla(ideas, "h3")}</section>` : ""}
+${FOTO_CAT[c.slug] ? `<figure class="campana">${img(...FOTO_CAT[c.slug])}</figure>` : ""}</div>
 ${c.guia.length ? `<section class="guia"><div class="ancho guia-grilla">${c.guia.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}<div><h2>Cómo se hace el pedido</h2><p>El mínimo habitual es de ${N.minimo} unidades por modelo y la producción lleva hasta 20 días hábiles. <a href="${u("como-comprar/")}">Ver el paso a paso</a> o comparar las <a href="${u("tecnicas-de-estampado/")}">técnicas de estampado</a>.</p></div></div><p class="ancho chips-enlaces">Para quién: ${RUBROS.map((r) => `<a class="chip" href="${u(r.slug + "/")}">${r.nav}</a>`).join("")}</p></section>` : ""}
-${cierre}`,
+${c.faq ? `<section class="ancho bloque"><h2>Preguntas sobre ${c.nav.toLowerCase()}</h2>${preguntas(c.faq)}</section>` : ""}${cierre}`,
     });
   });
 
@@ -222,6 +239,12 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
   }
 
   /* Fichas */
+  const tituloPrenda = (p, nombre) => {
+    if (/personalizad/.test(nombre)) return `${nombre} con logo`;
+    if (esChico(p)) return nombre;
+    const t = `${nombre} personalizad${/^(Campera|Remera|Gorra)/.test(nombre) ? "a" : "o"}`;
+    return t.length > 38 ? t : `${t} con logo`;
+  };
   for (const p of PRENDAS) {
     const c = CATS[p.cat], nombre = nombreLargo(p), cols = coloresDe(p), fx = fichaDe(p);
     const tecnicas = fx.tecnicas.map((t) => TEC[t]).filter(Boolean), enColeccion = COLECCIONES.filter((x) => x.ids.some((i) => ID_BP[i] === p));
@@ -229,44 +252,41 @@ ${enColeccion.length ? `<h2>En qué colecciones aparece</h2><p class="chips-enla
     const parecidas = PRENDAS.filter((x) => x.cat === p.cat && x !== p).slice(0, 4);
     if (parecidas.length < 3) parecidas.push(...["canguro", "piluso", "bomber", "redondo"].map(porId).filter((x) => x !== p && !parecidas.includes(x)).slice(0, 4 - parecidas.length));
     pagina(`${c.slug}/${p.slug}/`, {
-      titulo: `${nombre}${/personalizad/.test(nombre) || esChico(p) ? "" : " con tu logo"} | CustomBrand`,
+      titulo: `${tituloPrenda(p, nombre)} | CustomBrand`,
       desc: `${p.corto} Personalizada con tu logo por mayor, mínimo habitual de ${N.minimo} unidades. Envíos a todo el país.`.replace("Personalizada", /^(Camper(a)|Remera|Gorra)/.test(p.nombre) ? "Personalizada" : "Personalizado"),
       foto: portada(p), camino: [[c.nav, c.slug + "/"], [nombre]], clase: "ficha-pagina",
       cuerpo: `<div class="ancho ficha" data-prenda="${p.id}">
 <div class="galeria"><figure class="principal"${p.probador ? ` data-estampa="${ESTAMPA[p.probador].join(" ")}"` : ""}>${img(portada(p), alt(p), { chica: "(max-width: 900px) 100vw, 55vw", prioridad: true })}</figure>
-<p class="leyenda" aria-live="polite">Imagen ilustrativa${enColor(p)}. El producto final puede variar.</p>${p.nota ? `<p class="minimo">${esc(p.nota)}</p>` : ""}
-${VISTAS[p.id] ? `<div class="vistas">${VISTAS[p.id].map(([n, t]) => `<figure>${img(n, `${nombre}, ${t.toLowerCase()}`)}<figcaption>${t}</figcaption></figure>`).join("")}</div>` : ""}</div>
-<div class="detalle"><p class="ficha-corta"><span class="rotulo disponible">Disponible</span><span>Mínimo habitual: ${N.minimo} por modelo</span></p><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
-${p.probador ? `<div class="nombre"><label for="equipo">Miralo con el nombre de tu equipo (opcional)</label><input id="equipo" maxlength="14" placeholder="Los Halcones" autocomplete="off" spellcheck="false" aria-describedby="ayuda-equipo"><p class="minimo" id="ayuda-equipo">Aparece sobre la prenda, en el color que elijas. Es una vista aproximada.</p></div>` : ""}<form class="armado" data-nombre="${esc(nombre)}" novalidate>
-${cols.length ? `<fieldset><legend>Color: <output name="elegido">${cols[0].color}</output></legend><div class="colores">${cols.map((x, i) => `<label class="color" title="${x.color}"><input type="radio" name="color" value="${x.color}" data-imagen="${x.n || ""}"${i ? "" : " checked"}><i style="background:${fondo(x.color)}"></i><span class="oculto">${x.color}</span></label>`).join("")}</div></fieldset>` : '<input type="hidden" name="color" value="A definir">'}
-<fieldset><legend>Técnica</legend><div class="chips">${["No sé, recomendame", ...tecnicas].map((t, i) => `<label class="chip"><input type="radio" name="tec" value="${t}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</div></fieldset>
-<fieldset><legend>Dónde va el logo</legend><div class="chips">${fx.zonas.map((z, i) => `<label class="chip"><input type="checkbox" name="zona" value="${ZONAS[z]}"${i ? "" : " checked"}><span>${ZONAS[z]}</span></label>`).join("")}</div></fieldset>
-<fieldset><legend>Cantidad por talle</legend><div class="talles">${talles.map((t) => `<label>${t}<input type="number" name="talle" data-talle="${t}" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label>`).join("")}</div>
-<p class="todavia">¿Todavía no sabés los talles? Poné el total.</p><div class="total"><div class="chips">${[25, 50, 100].map((n) => `<button type="button" class="chip" data-total="${n}">${n}</button>`).join("")}</div><label>Total<input type="number" name="total" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
-<p class="minimo">El mínimo habitual es de ${N.minimo} unidades por modelo. Podés mezclar talles y colores.</p></fieldset>
+<p class="leyenda" aria-live="polite">Imagen ilustrativa${enColor(p)}, con un diseño de ejemplo. El producto final puede variar.</p>${p.nota ? `<p class="minimo">${esc(p.nota)}</p>` : ""}
+<div class="vistas">${vistasDe(p, tecnicas).map(([n, t]) => `<figure>${img(n, `${nombre}: ${t.toLowerCase()}`)}<figcaption>${t}</figcaption></figure>`).join("")}</div></div>
+<div class="detalle"><h1>${esc(nombre)}</h1><p class="bajada">${esc(p.texto)}</p>
+<form class="armado" data-nombre="${esc(nombre)}" novalidate>
+${cols.length ? `<fieldset><legend><b>1</b> Color: <output name="elegido">${cols[0].color}</output></legend><div class="colores">${cols.map((x, i) => `<label class="color" title="${x.color}"><input type="radio" name="color" value="${x.color}" data-imagen="${x.n || ""}"${i ? "" : " checked"}><i style="background:${fondo(x.color)}"></i><span class="oculto">${x.color}</span></label>`).join("")}</div></fieldset>` : '<input type="hidden" name="color" value="A definir">'}
+<fieldset><legend><b>${cols.length ? 2 : 1}</b> Tu diseño</legend>${p.probador ? `<div class="nombre"><label for="equipo">Escribí un nombre y miralo en la prenda (opcional)</label><input id="equipo" maxlength="14" placeholder="Los Halcones" autocomplete="off" spellcheck="false"></div>` : ""}<p class="paso-texto">Dónde va</p><div class="chips">${fx.zonas.map((z, i) => `<label class="chip"><input type="checkbox" name="zona" value="${ZONAS[z]}"${i ? "" : " checked"}><span>${ZONAS[z]}</span></label>`).join("")}</div>
+${tecnicas.length > 1 ? `<p class="paso-texto">Técnica</p><div class="chips">${["No sé, recomendame", ...tecnicas].map((t, i) => `<label class="chip"><input type="radio" name="tec" value="${t}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</div>` : `<input type="hidden" name="tec" value="${tecnicas[0]}"><p class="minimo">Esta prenda se personaliza con ${tecnicas[0].toLowerCase()}.</p>`}</fieldset>
+<fieldset><legend><b>${cols.length ? 3 : 2}</b> Cantidad</legend><div class="total"><div class="chips">${[25, 50, 100].map((n) => `<button type="button" class="chip" data-total="${n}">${n}</button>`).join("")}</div><label>Otra<input type="number" name="total" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
+<p class="minimo">El mínimo habitual es de ${N.minimo} unidades por modelo. Podés mezclar talles y colores.</p>
+<details class="por-talle"><summary>Ya sé los talles</summary><div class="talles">${talles.map((t) => `<label>${t}<input type="number" name="talle" data-talle="${t}" min="0" max="9999" inputmode="numeric" placeholder="0" autocomplete="off"></label>`).join("")}</div></details></fieldset>
 <section class="eleccion" aria-labelledby="t-eleccion" hidden><h2 id="t-eleccion">Tu elección</h2><dl></dl></section>
 <div class="acciones-ficha"><button class="boton" type="submit">Agregar al presupuesto</button><a class="boton claro" id="wa-ficha" href="${wa(`Hola CustomBrand, quiero consultar por: ${nombre}.`)}" target="_blank" rel="noopener">Consultar esto por WhatsApp</a></div>
 <p class="aviso" role="status"></p><p class="minimo">Es un pedido de presupuesto: no comprás ni pagás nada en el sitio.</p></form>
 ${p.probador ? `<p class="otras"><a class="enlace" href="${u("probador/")}?prenda=${p.probador}">Probar mi logo en esta prenda</a></p>` : ""}
-<h2>Características</h2><ul class="datos">${p.datos.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
-<dl class="condiciones"><div><dt>Producción</dt><dd>Hasta 20 días hábiles</dd></div><div><dt>Envío</dt><dd>A todo el país, o retiro en Buenos Aires con cita</dd></div><div><dt>Pago</dt><dd>Transferencia o Mercado Pago</dd></div><div><dt>Logo</dt><dd><a href="${u("tecnicas-de-estampado/")}">Ver técnicas</a></dd></div></dl></div></div>
-<section class="ancho bloque"><h2>Tabla de medidas</h2><p>Te enviamos la tabla de medidas de esta prenda cuando nos escribís.</p>${enColeccion.length ? `<p class="chips-enlaces">Aparece en: ${enColeccion.map((x) => `<a class="chip" href="${u(`colecciones/${x.slug}/`)}">${x.nombre}</a>`).join("")}</p>` : ""}</section>
+</div>
+<div class="mas"><h2>Características</h2><ul class="datos">${p.datos.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+<h2>Para tener en cuenta</h2><dl class="condiciones"><div><dt>Talles</dt><dd>${talles.length > 1 ? `${talles[0]} a ${talles.at(-1)}. Te enviamos la tabla de medidas cuando nos escribís.` : "Talle único."}</dd></div><div><dt>Producción</dt><dd>Hasta 20 días hábiles</dd></div><div><dt>Envío</dt><dd>A todo el país, o retiro en Buenos Aires con cita</dd></div><div><dt>Pago</dt><dd>Transferencia o Mercado Pago</dd></div><div><dt>Logo</dt><dd><a href="${u("tecnicas-de-estampado/")}">Ver las técnicas</a></dd></div></dl>${enColeccion.length ? `<p class="chips-enlaces">Aparece en: ${enColeccion.map((x) => `<a class="chip" href="${u(`colecciones/${x.slug}/`)}">${x.nombre}</a>`).join("")}</p>` : ""}</div></div>
 <section class="ancho bloque"><h2>Combina con</h2>${grilla(parecidas)}</section>`,
     });
   }
 
   /* Rubros */
-  const FOTO_RUBRO = { "camperas-para-clubes": "gol", "ropa-para-colegios": "paraguas", "indumentaria-para-empresas": "cafe" };
+  const FOTO_RUBRO = { "camperas-para-clubes": "niebla", "ropa-para-colegios": "p-k-lisa", "indumentaria-para-empresas": "cafe", "buzos-de-egresados": "col-la-lista" };
   for (const r of RUBROS) pagina(r.slug + "/", {
     titulo: r.titulo, desc: r.desc, foto: FOTO_RUBRO[r.slug], camino: [[r.nav]],
-    cuerpo: `<div class="ancho rubro-tapa s-${r.slug}"><div><h1>${r.h1}</h1><p>${esc(r.intro)}</p><p class="acciones"><a class="boton" href="#prendas">Ver prendas</a><a class="enlace" href="${wa(`Hola CustomBrand, busco indumentaria para: ${r.nav.toLowerCase()}.`)}">Consultar por WhatsApp</a></p></div><div class="kit">${img(FOTO_RUBRO[r.slug], `Prendas para ${r.nav.toLowerCase()}`, { prioridad: true })}</div></div>
-<section class="guia"><div class="ancho guia-grilla">${r.puntos.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join("")}</div></section>
-<section class="ancho bloque" id="prendas"><h2>Prendas para ${r.nav.toLowerCase()}</h2>${grilla(r.prendas.map(porId))}<p class="chips-enlaces">Ver toda la categoría: ${[...new Set(r.prendas.map((x) => porId(x).cat))].map((i) => `<a class="chip" href="${u(CATS[i].slug + "/")}">${CATS[i].nav}</a>`).join("")}</p></section>
-<section class="ancho bloque"><h2>Preguntas antes de pedir</h2>${preguntas(PREGUNTAS.slice(0, 5))}</section>${cierre}`,
+    cuerpo: rubro(r, ctx),
   });
 
   /* Colecciones */
-  const cuantas = (c) => { const d = c.ids.filter((x) => !ID_BP[x]?.estado).length, i = c.ids.length - d; return `${d ? `${d} ${d === 1 ? "disponible" : "disponibles"} y ` : ""}${i} ideas`; };
+  const cuantas = (c) => { const d = c.ids.filter((x) => !ID_BP[x]?.estado).length, i = c.ids.length - d; return `${d ? `${d} ${d === 1 ? "disponible" : "disponibles"}` : ""}${i ? `${d ? " y " : ""}${i} ${i === 1 ? "idea" : "ideas"}` : ""}`; };
   pagina("colecciones/", {
     titulo: "Colecciones concepto para grupos | CustomBrand", camino: [["Colecciones"]], indexar: false,
     desc: "Ocho ideas de colección para colegios, clubes, empresas y eventos, para pedir algo parecido con los colores de tu grupo.",
@@ -278,11 +298,11 @@ ${p.probador ? `<p class="otras"><a class="enlace" href="${u("probador/")}?prend
     const disp = items.filter((p) => !p.estado), ideas = items.filter((p) => p.estado), sig = COLECCIONES[(i + 1) % COLECCIONES.length];
     pagina(`colecciones/${c.slug}/`, {
       titulo: `${c.nombre}: colección concepto | CustomBrand`, camino: [["Colecciones", "colecciones/"], [c.nombre]], indexar: false, foto: fs.existsSync(path.join(RAIZ, `public/assets/campana/col-${c.slug}.jpg`)) ? `col-${c.slug}` : undefined,
-      desc: `${c.bajada} Colección concepto para ${c.para.toLowerCase()}, con prendas para pedir e ideas para consultar.`,
+      desc: `${c.bajada} Colección concepto para ${c.para.toLowerCase()}, con prendas para personalizar con tu logo.`,
       cuerpo: `<article class="coleccion"><div class="coleccion-tapa">${arte(c, { prioridad: true })}<div class="ancho"><h1>${c.nombre}</h1><p class="bajada">${esc(c.bajada)}</p></div></div>
 <div class="ancho coleccion-historia"><p class="historia">${esc(c.historia)}</p><dl class="condiciones"><div><dt>Para</dt><dd>${c.para}</dd></div><div><dt>La gráfica</dt><dd>${esc(c.grafica)}</dd></div><div><dt>Estado</dt><dd>Es un concepto. Las prendas disponibles se pueden pedir hoy con tu logo.</dd></div></dl></div>
 <section class="ancho bloque"><h2>Disponibles para pedir</h2>${disp.length ? "" : `<p class="previa">Prendas disponibles para llevar esta idea a tu grupo, con tu logo.</p>`}${grilla(disp.length ? disp : c.base.map(porId))}</section>
-<section class="ancho bloque"><h2>Ideas para consultar</h2><p class="previa">Todavía no están confirmadas. ${MENSAJE}</p>${grilla(conFotoAntes(ideas))}</section></article>
+${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p class="previa">Todavía no están confirmadas. ${MENSAJE}</p>${grilla(ideas)}</section>` : ""}</article>
 <section class="pano"><div class="ancho"><h2>${c.cta}</h2><p class="acciones"><a class="boton" href="${u("pedido/")}?coleccion=${encodeURIComponent(c.nombre)}">Pedir presupuesto</a><a class="enlace" href="${wa(`Hola CustomBrand, me interesa la colección ${c.nombre} (concepto) para mi grupo.`)}">Consultar por WhatsApp</a></p></div></section>
 <nav class="otra-coleccion" aria-label="Otras colecciones"><a href="${u(`colecciones/${sig.slug}/`)}"><span class="ancho"><span>Siguiente colección</span><b>${sig.nombre}</b><span>${esc(sig.bajada)}</span></span></a><p class="ancho"><a class="enlace" href="${u("colecciones/")}">Ver las ${COLECCIONES.length} colecciones</a></p></nav>`,
     });
@@ -290,28 +310,27 @@ ${p.probador ? `<p class="otras"><a class="enlace" href="${u("probador/")}?prend
 
   /* Ayuda */
   pagina("tecnicas-de-estampado/", {
-    titulo: "Serigrafía, DTF, bordado o sublimación | CustomBrand", camino: [["Técnicas de estampado"]],
-    desc: "Qué es cada técnica, en qué prendas funciona y cuál conviene según tu logo, la cantidad y la tela.",
-    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Técnicas de estampado</h1><p>Hay cuatro formas de aplicar un logo. Cuál conviene depende de la tela, de los colores del diseño y de la cantidad.</p></header>
-<div class="tabla-marco"><table><caption class="oculto">Comparación de técnicas</caption><thead><tr><th scope="col">Técnica</th><th scope="col">Va bien en</th><th scope="col">Conviene para</th></tr></thead><tbody>${TECNICAS.map(([t, , p, c]) => `<tr><th scope="row">${t}</th><td>${p}</td><td>${c}</td></tr>`).join("")}</tbody></table></div>
-${TECNICAS.map(([t, d]) => `<section><h2>${t}</h2><p>${d}</p></section>`).join("")}
+    titulo: "Estampado y bordado: serigrafía, DTF y más | CustomBrand", camino: [["Técnicas de estampado"]],
+    desc: "Bordado, serigrafía, DTF y sublimación textil: qué es cada técnica, en qué prendas funciona y cuál conviene según tu logo, la cantidad y la tela.",
+    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Técnicas de estampado y bordado</h1><p>Hay cuatro formas de aplicar un logo. Cuál conviene depende de la tela, de los colores del diseño y de la cantidad.</p></header>
+</div><div class="ancho tecnicas">${TECNICAS.map(([t, d, prendas, conviene]) => { const n = { Bordado: "taller-bordado", Serigrafía: "tec-serigrafia", DTF: "tec-dtf", Sublimación: "tec-sublimacion" }[t]; return `<section><figure>${img(n, `${t} de cerca, con un diseño de ejemplo`)}</figure><div><h2>${t}</h2><p>${d}</p><dl class="condiciones"><div><dt>Va bien en</dt><dd>${prendas}</dd></div><div><dt>Conviene</dt><dd>${conviene}</dd></div></dl></div></section>`; }).join("")}</div><div class="ancho texto-pagina">
 <section><h2>Qué archivo mandar</h2><p>Lo mejor es un archivo vectorial (AI, PDF o SVG). Si no lo tenés, mandanos la imagen más grande que encuentres y la revisamos.</p></section></div>${cierre}`,
   });
   pagina("como-comprar/", {
-    titulo: "Cómo comprar ropa personalizada por mayor | CustomBrand", camino: [["Cómo comprar"]],
-    desc: "Los cinco pasos para pedir ropa con tu logo: elegir prendas, enviar el diseño, confirmar talles, producción y entrega.",
-    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Cómo comprar</h1><p>Desde la primera consulta hasta que recibís la ropa.</p></header><ol class="pasos">${PASOS.map(([h, t]) => `<li><h2>${h}</h2><p>${esc(t)}</p></li>`).join("")}</ol><section class="ejemplo"><h2>Ejemplo de un pedido de ${N.minimo}</h2><p>No hace falta que sean todas iguales. Mientras sea el mismo modelo, mezclás talles y colores.</p><div class="tabla-marco"><table><caption>Campera ciré liviana</caption><thead><tr><th scope="col">Color</th>${["S", "M", "L", "XL"].map((t) => `<th scope="col">${t}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Rojo</th><td>3</td><td>6</td><td>4</td><td>2</td><td>15</td></tr><tr><th scope="row">Negro</th><td>2</td><td>4</td><td>3</td><td>1</td><td>10</td></tr></tbody><tfoot><tr><th scope="row" colspan="5">Unidades</th><td>25</td></tr></tfoot></table></div></section>
+    titulo: "Cómo comprar indumentaria personalizada | CustomBrand", camino: [["Cómo comprar"]],
+    desc: "Los cinco pasos para pedir indumentaria con tu logo: elegir prendas, enviar el diseño, confirmar talles, producción y entrega.",
+    cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Cómo comprar</h1><p>Desde la primera consulta hasta que recibís el pedido.</p></header><ol class="pasos">${PASOS.map(([h, t]) => `<li><h2>${h}</h2><p>${esc(t)}</p></li>`).join("")}</ol><section class="ejemplo"><h2>Ejemplo de un pedido de ${N.minimo}</h2><p>No hace falta que sean todas iguales. Mientras sea el mismo modelo, mezclás talles y colores.</p><div class="tabla-marco"><table><caption>Campera ciré liviana</caption><thead><tr><th scope="col">Color</th>${["S", "M", "L", "XL"].map((t) => `<th scope="col">${t}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Rojo</th><td>3</td><td>6</td><td>4</td><td>2</td><td>15</td></tr><tr><th scope="row">Negro</th><td>2</td><td>4</td><td>3</td><td>1</td><td>10</td></tr></tbody><tfoot><tr><th scope="row" colspan="5">Unidades</th><td>25</td></tr></tfoot></table></div></section>
 <section><h2>Pagos</h2><p>Aceptamos transferencia bancaria y Mercado Pago. En pedidos grandes coordinamos una seña y el saldo contra entrega.</p></section></div>${cierre}`,
   });
   pagina("preguntas-frecuentes/", {
     titulo: "Preguntas frecuentes sobre pedidos | CustomBrand", camino: [["Preguntas frecuentes"]],
-    desc: "Mínimo de compra, plazos, talles, formas de pago, envíos y diseño: lo que conviene saber antes de pedir ropa personalizada.",
+    desc: "Mínimo de compra, plazos, talles, formas de pago, envíos y diseño: lo que conviene saber antes de pedir indumentaria personalizada.",
     cuerpo: `<div class="ancho texto-pagina"><header class="titular"><h1>Preguntas frecuentes</h1></header>${preguntas(PREGUNTAS)}</div>${cierre}`,
   });
   pagina("nosotros/", {
     titulo: "Quiénes somos | CustomBrand", camino: [["Nosotros"]],
     desc: "CustomBrand personaliza indumentaria para clubes, colegios, empresas y emprendimientos desde Buenos Aires.",
-    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Personalizamos ropa para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${u("contacto/")}">Contactarnos</a></p></div><div class="kit">${img("grupo", "Grupo de corredores con remeras iguales color coral, estirando en un parque", { prioridad: true })}</div></div>`,
+    cuerpo: `<div class="ancho rubro-tapa"><div><h1>Indumentaria personalizada para grupos</h1><p>Somos de Buenos Aires y trabajamos con emprendimientos, negocios, equipos de trabajo, grupos escolares y clubes de fútbol.</p><p>No usamos plantillas: adaptamos cada diseño a la prenda y al uso que va a tener. Te atendemos por WhatsApp, Instagram o mail.</p><p class="acciones"><a class="boton" href="${u("contacto/")}">Contactarnos</a></p></div><div class="kit">${img("grupo", "Grupo de corredores con remeras iguales color coral, estirando en un parque", { prioridad: true })}</div></div>`,
   });
   pagina("contacto/", {
     titulo: "Contacto y presupuestos por WhatsApp | CustomBrand", camino: [["Contacto"]],
@@ -358,6 +377,11 @@ ${TECNICAS.map(([t, d]) => `<section><h2>${t}</h2><p>${d}</p></section>`).join("
 fs.rmSync(SALIDA, { recursive: true, force: true });
 // Las fotos del sitio anterior quedan en public/ pero ya no se copian al sitio armado
 fs.cpSync(path.join(RAIZ, "public"), SALIDA, { recursive: true, filter: (f) => !/assets[\\/](fotos|recortes|prendas)$/.test(f) });
+// Las direcciones de lo que espera foto llevan a su categoría. Es temporal (302) porque van a volver.
+fs.writeFileSync(path.join(SALIDA, "_redirects"), [
+  ...sinFoto.map((p) => `/${CATS[p.cat].slug}/${p.slug}/ /${CATS[p.cat].publicada ? CATS[p.cat].slug : "productos"}/ 302`),
+  ...CATS.filter((c) => !c.publicada).map((c) => `/${c.slug}/ /productos/ 302`),
+].join("\n") + "\n");
 fs.writeFileSync(path.join(SALIDA, "assets/prendas.js"), `window.EXTRAS=${JSON.stringify(Object.fromEntries(extras.map((p) => [p.id, { nombre: p.nombre, url: `${CATS[p.cat].slug}/${p.slug}/`, rotulo: ESTADOS[p.estado].rotulo }])))};window.EMAIL="${N.email}";window.PRENDAS=${JSON.stringify(Object.fromEntries(PRENDAS.map((p) => [p.id, {
   nombre: nombreLargo(p), url: `${CATS[p.cat].slug}/${p.slug}/`, foto: portada(p), base: coloresDe(p)[0]?.color, probador: p.probador, colores: Object.fromEntries(coloresDe(p).map((x) => [x.color, x.n])),
 }])))};window.WHATSAPP="${N.whatsapp}";window.MINIMO=${N.minimo};\n`);
