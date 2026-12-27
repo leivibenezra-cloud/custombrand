@@ -197,7 +197,7 @@ ${pie(ctx)}
 
   const org = {
     "@type": "Organization", "@id": `${N.dominio}/#organizacion`, name: "CustomBrand", url: `${N.dominio}/`, logo: { "@type": "ImageObject", url: `${N.dominio}/assets/logo-custombrand.png`, width: 800, height: 500 }, sameAs: [`https://www.instagram.com/${N.instagram}/`], email: N.email,
-    description: "Indumentaria personalizada para empresas, clubes, colegios y egresados.", areaServed: "AR",
+    description: "Indumentaria personalizada para empresas, clubes, colegios y egresados.", areaServed: "AR", address: { "@type": "PostalAddress", addressLocality: "Buenos Aires", addressCountry: "AR" },
     contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: "+" + N.whatsapp, availableLanguage: "es" },
   };
 
