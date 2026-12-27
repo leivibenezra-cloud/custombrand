@@ -144,7 +144,7 @@ function armarSitio() {
 
   const ctx = { extras, urlPrenda, portada, nombreLargo, u, img, ruta, wa, grilla, tarjeta, porId, preguntas, cierre, esc, fondo, N, CATS, PRENDAS, RUBROS, TECNICAS, PASOS, PREGUNTAS };
 
-  function pagina(ruta, { titulo, desc, cuerpo, camino = [], clase = "", ld = [], foto, scripts = [], indexar = true, tipo = "WebPage", lista = [], tema = camino.length && !/^(contacto|pedido)/.test(ruta) ? camino.at(-1)[0] : "" }) {
+  function pagina(ruta, { titulo, desc, cuerpo, camino = [], clase = "", ld = [], foto, scripts = [], carpeta = {}, indexar = true, tipo = "WebPage", lista = [], tema = camino.length && !/^(contacto|pedido)/.test(ruta) ? camino.at(-1)[0] : "" }) {
     const canonica = `${N.dominio}/${ruta}`;
     const datos = [...ld];
     if (foto && !hayFoto(foto)) throw new Error("No existe la foto para compartir: " + foto);
@@ -178,7 +178,7 @@ ${PUBLICAR && indexar ? `<link rel="canonical" href="${canonica}">` : '<meta nam
 <meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}">${PUBLICAR ? `<meta property="og:url" content="${canonica}"><meta property="og:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg"><meta property="og:image:width" content="${medida(fotoOg)[0]}"><meta property="og:image:height" content="${medida(fotoOg)[1]}"><meta property="og:image:alt" content="${esc(titulo.split(" | ")[0])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titulo)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg">` : ""}
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icono-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/marca.css?v=${version("marca.css")}">
+<link rel="stylesheet" href="/assets/marca.css?v=${version("marca.css")}">${(carpeta.css || []).map((s) => `<link rel="stylesheet" href="/${ruta}${s}">`).join("")}
 ${datos.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": datos }).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body class="${clase}" data-base="${base}">
@@ -187,7 +187,7 @@ ${encabezado(ctx)}
 <main id="contenido">${camino.length ? `<div class="ancho">${migas(camino)}</div>` : ""}
 ${cuerpo}</main>
 ${pie(ctx)}
-<script src="/assets/prendas.js?v=${version("prendas.js")}" defer></script><script src="/assets/sitio.js?v=${version("sitio.js")}" defer></script>${scripts.map((s) => `<script src="/assets/${s}?v=${version(s)}" defer></script>`).join("")}
+<script src="/assets/prendas.js?v=${version("prendas.js")}" defer></script><script src="/assets/sitio.js?v=${version("sitio.js")}" defer></script>${scripts.map((s) => `<script src="/assets/${s}?v=${version(s)}" defer></script>`).join("")}${(carpeta.js || []).map((s) => `<script src="/${ruta}${s}" defer></script>`).join("")}${(carpeta.modulos || []).map((s) => `<script src="/${ruta}${s}" type="module"></script>`).join("")}
 </body>
 </html>`));
     const archivo = path.join(SALIDA, base, ruta, ruta.endsWith(".html") ? "" : "index.html");
@@ -397,6 +397,24 @@ ${ideas.length ? `<section class="ancho bloque"><h2>Ideas para consultar</h2><p 
 <fieldset id="viewSet"><legend>Vista</legend><div class="chips"><button type="button" class="chip" data-view="frente">Frente</button><button type="button" class="chip" data-view="espalda">Espalda</button></div></fieldset>
 <label class="campo">Tamaño del logo<input id="size" type="range" min="6" max="46"></label><label class="tilde"><input id="noWhite" type="checkbox"> Quitar el fondo blanco</label><label class="tilde"><input id="mono" type="checkbox"> Logo en un solo color</label>
 <p class="acciones"><a class="boton" id="verPrenda" href="${u("productos/")}">Pedir esta prenda</a><button type="button" class="enlace" id="download">Descargar imagen</button></p></div></div></div>`,
+  });
+  // Probador 3D: el motor, los modelos y los colores están en public/probador-3d/ (se editan en config.js).
+  // Los créditos de los modelos se escriben al pie del probador: la licencia CC BY 4.0 obliga a mostrarlos.
+  pagina("probador-3d/", {
+    titulo: "Probá tu logo en 3D | CustomBrand", camino: [["Probar mi logo", "probador/"], ["En 3D"]], tema: "Probar mi logo en 3D",
+    desc: "Subí tu logo y miralo en 3D en remeras, buzos, camperas, gorras, bolsas y tazas. La imagen no sale de tu dispositivo.",
+    carpeta: { css: ["probador-3d.css"], js: ["config.js"], modulos: ["probador-3d.js"] },
+    cuerpo: `<div class="ancho"><header class="titular"><h1>Probá tu logo en 3D</h1><p>Subilo, girá el producto y descargá la imagen para mostrarla. Es una vista aproximada: el diseño final lo confirmamos con vos.</p></header>
+<div class="probador p3d"><div class="escenario" id="p3d-escena"><p id="p3d-carga" role="status">Cargando el modelo…</p><p id="stageNote"></p></div>
+<div class="controles"><label class="boton subir">Subir mi logo<input id="p3d-archivo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="oculto"></label><p id="p3d-aviso-archivo" class="minimo" role="status">Tu archivo no sale de tu dispositivo.</p><button type="button" class="enlace" id="p3d-quitar" hidden>Quitar mi logo</button>
+<fieldset><legend>Producto</legend><div id="p3d-productos" class="chips"></div></fieldset>
+<fieldset><legend>Color: <span id="p3d-color"></span></legend><div id="p3d-colores" class="colores"></div><p class="minimo" id="p3d-nota-color" hidden>Colores de muestra. Te confirmamos los disponibles.</p></fieldset>
+<fieldset><legend>Vista</legend><div class="chips"><button type="button" class="chip" data-vista="front">Frente</button><button type="button" class="chip" data-vista="side">Perfil</button><button type="button" class="chip" data-vista="back">Atrás</button><button type="button" class="chip" id="p3d-girar" aria-pressed="false">Girar</button></div></fieldset>
+<label class="campo">Tamaño del logo<input id="p3d-tam" type="range" min="40" max="100" value="100"></label>
+<label class="campo">Nombre o texto (opcional)<input id="p3d-texto" type="text" maxlength="30" autocomplete="off"></label>
+<label class="tilde"><input id="p3d-blanco" type="checkbox"> Quitar el fondo blanco</label><label class="tilde"><input id="p3d-mono" type="checkbox"> Logo en un solo color</label>
+<label class="campo" id="p3d-cant-campo">Cantidad<input id="p3d-cant" type="number" inputmode="numeric" min="1" max="9999" value="25"></label>
+<p class="acciones"><button type="button" class="boton" id="p3d-agregar">Agregar al presupuesto</button><button type="button" class="enlace" id="p3d-bajar">Descargar imagen</button><a class="enlace" id="p3d-ficha" href="${u("productos/")}">Ver el producto</a></p><p class="aviso" id="p3d-aviso" role="status"></p><p class="minimo" id="p3d-cred"></p></div></div></div>`,
   });
   pagina("404.html", { titulo: "Página no encontrada | CustomBrand", desc: "La página no existe.", indexar: false, cuerpo: `<div class="ancho titular"><h1>No encontramos esa página</h1><p>Puede que haya cambiado de dirección.</p><p><a class="boton" href="${u("productos/")}">Ver el catálogo</a></p></div>` });
 

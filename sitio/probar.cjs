@@ -131,8 +131,18 @@ const servidor = http.createServer((q, r) => {
     const wa = async (r) => { await p.goto(U + r); return p.$$eval("a[href*='wa.me']", (l) => l.map((a) => decodeURIComponent(a.href))); };
     ok((await wa("ropa-para-colegios/")).some((h) => h.includes('en la web')), "WhatsApp: la consulta dice de qué página viene");
   };
+  // 6. Probador 3D: carga los productos, muestra el logo y suma a la misma lista
+  const en3d = async () => {
+    const p = await hoja(); await p.goto(U + "probador-3d/?producto=bomber"); p.setDefaultTimeout(60000);
+    const listo = () => p.waitForFunction(() => document.querySelector("#p3d-carga").hidden, null, { polling: 250 }); await listo();
+    ok((await p.$$eval("[data-producto]", (l) => l.length)) === 6, "Probador 3D: seis productos"); ok(/CC BY 4\.0/.test(await p.textContent("#p3d-cred")), "Probador 3D: créditos de los modelos a la vista");
+    await p.setInputFiles("#p3d-archivo", path.join(R, "assets/logo-cb.png")); await p.waitForSelector("#p3d-quitar:not([hidden])"); await p.click("#p3d-agregar");
+    await p.click("[data-producto=tote]"); await listo(); await p.click("#p3d-agregar");
+    await p.goto(U + "pedido/"); const w = decodeURIComponent(await p.$eval("#enviar", (a) => a.href));
+    for (const x of ["Campera bomber", "Azul marino: talles a definir x 25", "Técnica: Bordado", "Tote bag"]) ok(w.includes(x), `Probador 3D al pedido: ${x}`, w);
+  };
   const con = (n, f) => f().catch((e) => ok(false, n, e.message.split("\n").slice(0, 3).join(" ")));
-  await Promise.all([...anchos, con("Colores", colores), con("Pedido", pedido), con("Resto", resto), con("Claridad", claridad)]);
+  await Promise.all([...anchos, con("Colores", colores), con("Pedido", pedido), con("Resto", resto), con("Claridad", claridad), con("Probador 3D", en3d)]);
   ok(!errores.length, "Sin errores de consola ni archivos faltantes", [...new Set(errores)].slice(0, 6).join(" | "));
   console.log(bien.map((x) => "✓ " + x).join("\n")); console.log(fallas.map((x) => "✗ " + x).join("\n") || `\n${bien.length} pruebas, todas bien.`);
   await nav.close(); servidor.close(); process.exitCode = fallas.length ? 1 : 0;

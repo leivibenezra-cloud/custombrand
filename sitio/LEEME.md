@@ -3,6 +3,7 @@
 - `contenido.mjs`: todos los textos, prendas, colores y datos del negocio. Es lo que se edita.
 - `diseno.mjs`: encabezado, pie y portada. `colecciones.mjs`: las 8 colecciones. `catalogo.mjs`: productos por confirmar y conceptos.
 - `public/assets/marca.css`: todo el aspecto (colores, letras, tamaños, estructura).
+- `public/probador-3d/`: probador 3D. Productos y colores en `config.js`. Los créditos al pie son obligatorios (licencia CC BY 4.0 de los modelos).
 - `armar.mjs`: arma las páginas. `node armar.mjs` crea la muestra en `dist/`, oculta para Google.
 - `revisar.mjs`: controla enlaces, títulos y fotos. `node revisar.mjs`.
 - `node armar.mjs --publicar`: crea el sitio final en `publicar/`, con sitemap y visible para Google. Antes hay que poner el dominio real en `contenido.mjs`.
