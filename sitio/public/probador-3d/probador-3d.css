@@ -1,0 +1,8 @@
+/* Solo lo que marca.css no cubre */
+.p3d .escenario canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; cursor: grab; }
+.p3d .escenario canvas:active { cursor: grabbing; }
+.p3d #p3d-carga { position: relative; z-index: 1; pointer-events: none; font-weight: 600; }
+.p3d #p3d-carga[hidden] { display: none; }
+.p3d #stageNote { z-index: 1; pointer-events: none; }
+.p3d #p3d-cred a { color: inherit; }
+.p3d fieldset .minimo { margin: 8px 0 0; }
