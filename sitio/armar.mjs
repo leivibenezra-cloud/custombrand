@@ -13,6 +13,8 @@ import { EXTRA, FICHA_DISPONIBLES } from "./catalogo.mjs";
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const PUBLICAR = process.argv.includes("--publicar");
+// Google Analytics 4 (propiedad "custombrand"). Solo en el sitio publicado, no en la muestra.
+const ANALYTICS = "G-N166PHVF59";
 if (PUBLICAR && N.dominio.includes("example.com")) throw new Error("Falta el dominio real en contenido.mjs (NEGOCIO.dominio).");
 const SALIDA = path.join(RAIZ, PUBLICAR ? "publicar" : "dist");
 
@@ -178,7 +180,8 @@ ${PUBLICAR && indexar ? `<link rel="canonical" href="${canonica}">` : '<meta nam
 <meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}">${PUBLICAR ? `<meta property="og:url" content="${canonica}"><meta property="og:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg"><meta property="og:image:width" content="${medida(fotoOg)[0]}"><meta property="og:image:height" content="${medida(fotoOg)[1]}"><meta property="og:image:alt" content="${esc(titulo.split(" | ")[0])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titulo)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${N.dominio}/assets/campana/${fotoOg}.jpg">` : ""}
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icono-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/marca.css?v=${version("marca.css")}">
+<link rel="stylesheet" href="/assets/marca.css?v=${version("marca.css")}">${PUBLICAR ? `
+<script async src="https://www.googletagmanager.com/gtag/js?id=${ANALYTICS}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${ANALYTICS}");</script>` : ""}
 ${datos.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": datos }).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body class="${clase}" data-base="${base}">
