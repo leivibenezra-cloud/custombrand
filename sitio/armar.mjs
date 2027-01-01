@@ -201,12 +201,13 @@ ${pie(ctx)}
   const org = {
     "@type": "Organization", "@id": `${N.dominio}/#organizacion`, name: "CustomBrand", url: `${N.dominio}/`, logo: { "@type": "ImageObject", url: `${N.dominio}/assets/logo-custombrand.png`, width: 800, height: 500 }, sameAs: [`https://www.instagram.com/${N.instagram}/`], email: N.email,
     description: "Indumentaria personalizada para empresas, clubes, colegios y egresados.", areaServed: "AR", address: { "@type": "PostalAddress", addressLocality: "Buenos Aires", addressCountry: "AR" },
-    contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: "+" + N.whatsapp, availableLanguage: "es" },
+    telephone: "+" + N.whatsapp,
+    contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: "+" + N.whatsapp, availableLanguage: "es", areaServed: "AR", hoursAvailable: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"], opens: "10:00", closes: "18:00" }, { "@type": "OpeningHoursSpecification", dayOfWeek: "Friday", opens: "10:00", closes: "14:00" }] },
   };
 
   /* Inicio */
   pagina("", {
-    titulo: "Indumentaria personalizada con tu logo | CustomBrand",
+    titulo: "Indumentaria personalizada con logo en Argentina | CustomBrand",
     desc: "Camperas, buzos, remeras y gorras personalizadas con tu logo para empresas, clubes, colegios y egresados. Desde 25 unidades, envíos a toda la Argentina.",
     clase: "inicio", cuerpo: inicio(ctx),
     ld: [org, { "@type": "WebSite", "@id": `${N.dominio}/#sitio`, name: "CustomBrand", alternateName: ["Custom Brand", "custombrand.com.ar"], url: `${N.dominio}/`, inLanguage: "es-AR", publisher: { "@id": org["@id"] } }],
